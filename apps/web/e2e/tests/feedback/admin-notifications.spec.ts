@@ -538,6 +538,12 @@ test(
     const actor = await teammateApi(newTeammate, playwright)
     const fp = await followedPost(actor.api, browser, marker)
     try {
+      // FeedbackOS: every admin gets a "New feedback" bell for posts from outside
+      // the team, including posts other tests create in parallel. Switch it off
+      // for this watcher so the unread count holds only the comment bells.
+      await fn(watcherApi, 'updateNotificationPreferencesFn', {
+        matrix: { post_submitted: { inApp: false, email: false } },
+      })
       await fn(watcherApi, 'subscribeToPostFn', { postId: fp.postId })
       for (const n of [1, 2, 3]) {
         await fn(fp.voter.api, 'createCommentFn', { postId: fp.postId, content: `${marker} c${n}` })
