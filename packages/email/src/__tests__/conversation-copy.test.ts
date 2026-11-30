@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   agentReplyDisplayName,
   assembleOutboundThreading,
@@ -182,6 +182,37 @@ describe('assembleOutboundThreading', () => {
 
 describe('agentReplyDisplayName', () => {
   it('reads as a person from the workspace', () => {
+    expect(agentReplyDisplayName('Alex', 'Acme')).toBe('Alex from Acme')
+  })
+})
+
+// tg-FeedbackOS: From name and subject fallback are built in the app, outside the template translator
+describe('with EMAIL_LANG=de', () => {
+  const saved = process.env.EMAIL_LANG
+  afterEach(() => {
+    if (saved === undefined) delete process.env.EMAIL_LANG
+    else process.env.EMAIL_LANG = saved
+  })
+
+  it('names the agent "von" the workspace', () => {
+    process.env.EMAIL_LANG = 'de'
+    expect(agentReplyDisplayName('Ada', 'Acme')).toBe('Ada von Acme')
+  })
+
+  it('falls back to "Neue Nachricht" in the team alert subject', () => {
+    process.env.EMAIL_LANG = 'de'
+    const copy = conversationMessageCopy({
+      direction: 'visitor_message',
+      senderName: 'Priya',
+      workspaceName: 'Acme',
+      conversationSubject: null,
+      isFirstMessage: true,
+    })
+    expect(copy.subject).toBe('Priya: Neue Nachricht')
+  })
+
+  it('stays English without it', () => {
+    delete process.env.EMAIL_LANG
     expect(agentReplyDisplayName('Alex', 'Acme')).toBe('Alex from Acme')
   })
 })

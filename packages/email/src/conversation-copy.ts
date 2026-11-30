@@ -6,6 +6,8 @@
  */
 
 import { singleLineSubject } from './subject'
+// tg-FeedbackOS: the two app-built strings the template translator never sees (From name, subject fallback)
+import { emailLanguageIsGerman } from './translate-de'
 
 export type ConversationMailDirection = 'agent_reply' | 'visitor_message' | 'agent_started'
 
@@ -44,13 +46,13 @@ export function teamAlertSubject(
         .replace(/^\s*(re:\s*)+/i, '')
         .trim()) ||
     preview?.replace(/\s+/g, ' ').trim().slice(0, 80) ||
-    'New message'
+    (emailLanguageIsGerman() ? 'Neue Nachricht' : 'New message')
   return `${visitorName}: ${topic}`
 }
 
-/** The From display name on an agent's reply: `Alex from Acme`. */
+/** The From display name on an agent's reply: `Alex from Acme` (`Alex von Acme` with EMAIL_LANG=de). */
 export function agentReplyDisplayName(agentName: string, workspaceName: string): string {
-  return `${agentName} from ${workspaceName}`
+  return `${agentName} ${emailLanguageIsGerman() ? 'von' : 'from'} ${workspaceName}`
 }
 
 export function conversationMessageCopy(opts: {

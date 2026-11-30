@@ -21,6 +21,10 @@ and logos "FeedbackOS" and "PayGlue" are not part of the AGPL licensing.
 - Emails use the PayGlue look: logo and wordmark above a dark card, indigo
   buttons and links. Conversation emails to customers (replies, acknowledgement,
   closed) use the same layout with the subject as heading.
+- With `EMAIL_LANG=de` every email goes out in German. The send path runs
+  subject, HTML and plain text through `packages/email/src/translate-de.ts`, so
+  the templates stay as upstream wrote them; links, the reply marker and user
+  content are left untouched. Without the variable, emails stay in English.
 - The launcher greeting uses the waving hand with a skin tone (👋🏻) in every
   language.
 - Once a teammate replies in a conversation, the messenger header shows that
@@ -91,6 +95,7 @@ and logos "FeedbackOS" and "PayGlue" are not part of the AGPL licensing.
 | --------------------- | ----------------------------------------------------------------------------------------------- |
 | `EMAIL_APP_NAME`      | Name in the logo text and wordmark of sign-in and account emails, which carry no workspace name |
 | `EMAIL_LOGO_URL`      | Logo for emails sent without a workspace logo                                                   |
+| `EMAIL_LANG`          | `de` sends every email in German; unset or anything else keeps English                          |
 | `IMAP_MARK_SEEN_ALSO` | Further mailboxes in which a handled message is marked seen                                     |
 
 ## Maintaining the fork
