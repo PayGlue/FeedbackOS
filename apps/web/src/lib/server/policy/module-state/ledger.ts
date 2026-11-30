@@ -689,6 +689,24 @@ export const MODULE_STATE_LEDGER: readonly LedgerEntry[] = [
       'key, and nothing inside either scope does.',
   },
   {
+    file: 'packages/email/src/translate-de.ts',
+    name: 'cache',
+    category: 'process-lifetime',
+    reason:
+      'Compiled German translation rules, keyed by output target and phrase groups. Every entry is ' +
+      'derived from the static phrase table in the same file, so it holds no workspace value; a ' +
+      'cross-workspace hit returns the rules any workspace would compile. Only used when EMAIL_LANG=de.',
+  },
+  {
+    file: 'packages/email/src/translate-de.ts',
+    name: 'REPLY_MARKER_RE',
+    category: 'process-lifetime',
+    reason:
+      'A g-flagged RegExp built from the constant reply marker text, so it carries a mutable lastIndex. ' +
+      'Its only use is String.replace inside mask(), which resets lastIndex on every call; it holds ' +
+      'no workspace value.',
+  },
+  {
     file: 'packages/email/src/ses.ts',
     name: 'cachedClient',
     category: 'fleet-wide',
