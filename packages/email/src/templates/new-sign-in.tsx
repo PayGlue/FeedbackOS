@@ -1,6 +1,6 @@
 import { Heading, Hr, Section, Text } from '@react-email/components'
 import { EmailLayout, TransactionalFooter } from './email-layout'
-import { typography, utils } from './shared-styles'
+import { typography, utils, colors } from './shared-styles'
 import { ENGLISH_EMAIL, type EmailLocale } from '../i18n'
 import { SECURITY_EMAIL_MESSAGES as M } from './recovery-code-used'
 import { BrandLink } from './brand'

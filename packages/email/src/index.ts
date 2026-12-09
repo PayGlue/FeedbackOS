@@ -1796,7 +1796,6 @@ export async function sendConversationMessageEmail(
         logoUrl,
         viewUrl: ctaUrl,
         quotedPrevious,
-        logoUrl,
         i18n,
       })
     : ConversationMessageEmail({
@@ -2470,6 +2469,7 @@ export interface SendConversationAssignedEmailArgs {
   workspaceName: string
   preferencesUrl?: string
   logoUrl?: string
+  i18n?: EmailLocale
 }
 
 /** Alert a teammate that a conversation was assigned to them or their team. */
@@ -2485,6 +2485,7 @@ export async function sendConversationAssignedEmail(
     workspaceName,
     preferencesUrl,
     logoUrl,
+    i18n,
   } = args
 
   return sendEmail({
@@ -2498,6 +2499,7 @@ export async function sendConversationAssignedEmail(
       workspaceName,
       preferencesUrl,
       logoUrl,
+      i18n,
     }),
     emailType: 'ConversationAssignedEmail',
     workspaceName,
@@ -2579,6 +2581,7 @@ export interface SendNewFeedbackEmailArgs {
   workspaceName: string
   preferencesUrl?: string
   logoUrl?: string
+  i18n?: EmailLocale
 }
 
 /** Alert the team that someone outside it posted feedback. */

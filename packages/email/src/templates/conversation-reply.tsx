@@ -1,7 +1,7 @@
 import { Heading, Hr, Text } from '@react-email/components'
 import { EmailLayout } from './email-layout'
-import { BrandLink } from './brand'
-import { colors, eyebrow, typography } from './shared-styles'
+import { BrandEyebrow, BrandLink } from './brand'
+import { colors, typography } from './shared-styles'
 import { ENGLISH_EMAIL, type EmailLocale } from '../i18n'
 import { CONVERSATION_MESSAGES as M } from '../conversation-copy'
 import { WorkspaceFooterText } from './footer-text'
@@ -112,7 +112,7 @@ export function ConversationReplyEmail({
 
   return (
     <EmailLayout preview={preview} logoUrl={logoUrl} logoAlt={teamName || undefined} i18n={i18n}>
-      {teamName ? <Text style={eyebrow}>{teamName} support</Text> : null}
+      {teamName ? <BrandEyebrow>{teamName} support</BrandEyebrow> : null}
       {title ? <Heading style={typography.h1}>{title}</Heading> : null}
 
       {bodyHtml ? (

@@ -1,6 +1,16 @@
-import { Body, Column, Container, Html, Img, Preview, Row, Section, Text } from '@react-email/components'
+import {
+  Body,
+  Column,
+  Container,
+  Html,
+  Img,
+  Preview,
+  Row,
+  Section,
+  Text,
+} from '@react-email/components'
 import { EmailHead } from './email-head'
-import { layout, branding, typography, utils, colors, DEFAULT_LOGO_URL } from './shared-styles'
+import { layout, branding, typography, utils, DEFAULT_LOGO_URL } from './shared-styles'
 import { useEmailShowPoweredBy } from '../powered-by'
 import { useEmailBranding, type EmailBranding } from '../branding'
 import { WorkspaceFooterText } from './footer-text'
@@ -155,7 +165,10 @@ export function EmailLayout({
               {footer}
               {showPoweredBy ? (
                 <Text style={typography.footer}>
-                  <BrandLink href="https://quackback.io" style={{ ...utils.link, fontSize: '13px' }}>
+                  <BrandLink
+                    href="https://quackback.io"
+                    style={{ ...utils.link, fontSize: '13px' }}
+                  >
                     {(i18n ?? ENGLISH_EMAIL).t(M.poweredBy)}
                   </BrandLink>
                 </Text>

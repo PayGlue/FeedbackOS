@@ -7,9 +7,9 @@
  * styles.
  */
 import type { CSSProperties, ReactNode } from 'react'
-import { Button, Column, Link, Section } from '@react-email/components'
+import { Button, Column, Link, Section, Text } from '@react-email/components'
 import { useEmailBranding, type EmailPalette } from '../branding'
-import { button, colors, utils } from './shared-styles'
+import { button, colors, eyebrow, utils } from './shared-styles'
 
 /** The filled button: the default one, or in the brand's fill, words and corners. */
 export function brandButtonStyle(palette: EmailPalette | null | undefined): CSSProperties {
@@ -76,4 +76,10 @@ export function AccentColumn() {
 export function AccentSection({ style, children }: { style: CSSProperties; children: ReactNode }) {
   const accent = usePalette()?.primary ?? colors.primary
   return <Section style={{ ...style, borderLeft: `3px solid ${accent}` }}>{children}</Section>
+}
+
+/** FeedbackOS: the small line above a heading ("Acme support"), in the brand's link colour. */
+export function BrandEyebrow({ children }: { children: ReactNode }) {
+  const link = usePalette()?.link
+  return <Text style={link ? { ...eyebrow, color: link } : eyebrow}>{children}</Text>
 }

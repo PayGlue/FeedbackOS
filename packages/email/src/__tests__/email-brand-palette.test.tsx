@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { createElement, type ReactElement } from 'react'
 import { render } from '@react-email/components'
 import { EmailBrandingProvider, type EmailBranding, type EmailPalette } from '../branding'
-import { DEFAULT_LOGO_URL } from '../templates/shared-styles'
+import { DEFAULT_LOGO_URL, button, colors } from '../templates/shared-styles'
 import { TEMPLATE_SAMPLES } from './template-fixtures'
 import { ChangelogPublishedEmail } from '../templates/changelog-published'
 import { PasswordResetEmail } from '../templates/password-reset'
@@ -20,7 +20,18 @@ const PALETTE: EmailPalette = {
   buttonShape: 'rounded',
 }
 
-const TODAY = { fill: '#FFD43B', ink: '#09090b', link: '#b45309' }
+// FeedbackOS: today's defaults are the fork's mail colours, not upstream's gold.
+const TODAY = { fill: colors.primary, ink: button.primary.color, link: colors.link }
+
+// FeedbackOS: "Powered by" is off by default, and it is the only link these
+// emails have, so their link checks do not apply here.
+const ONLY_POWERED_BY_LINK = new Set([
+  'conversation-message',
+  'domain-attention',
+  'sending-domain-attention',
+])
+const hasLink = (sample: { name: string; link?: boolean }) =>
+  Boolean(sample.link) && !ONLY_POWERED_BY_LINK.has(sample.name)
 
 const withBranding = (branding: EmailBranding, element: ReactElement) =>
   createElement(EmailBrandingProvider, { value: branding, children: element })
@@ -50,10 +61,10 @@ describe('emails with no brand', () => {
           `color:${TODAY.ink}`
         )
         expect(buttonWith(plain, `background-color:${TODAY.fill}`)[0]).toContain(
-          'border-radius:8px'
+          `border-radius:${button.primary.borderRadius}`
         )
       }
-      if (sample.link && !sample.plain) expect(plain).toContain(`color:${TODAY.link}`)
+      if (hasLink(sample) && !sample.plain) expect(plain).toContain(`color:${TODAY.link}`)
     }
   )
 })
@@ -72,7 +83,7 @@ describe('emails with a brand', () => {
         expect(button).toContain(`color:${PALETTE.primaryInk}`)
         expect(button).toContain('border-radius:4px')
       }
-      if (sample.link) expect(html).toContain(`color:${PALETTE.link}`)
+      if (hasLink(sample)) expect(html).toContain(`color:${PALETTE.link}`)
       if (sample.accent) expect(html).toContain(PALETTE.primary)
       if (sample.plain) expect(html).not.toContain(PALETTE.primary)
     }

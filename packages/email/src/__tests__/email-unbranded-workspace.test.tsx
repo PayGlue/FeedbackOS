@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { createElement, type ReactElement } from 'react'
 import { render } from '@react-email/components'
 import { EmailBrandingProvider, type EmailBranding } from '../branding'
-import { DEFAULT_LOGO_URL } from '../templates/shared-styles'
+import { DEFAULT_LOGO_URL, colors } from '../templates/shared-styles'
 import { TEMPLATE_SAMPLES } from './template-fixtures'
 import { PasswordResetEmail } from '../templates/password-reset'
 import { RecoveryCodeUsedEmail } from '../templates/recovery-code-used'
@@ -18,6 +18,16 @@ import { ChangelogPublishedEmail } from '../templates/changelog-published'
 
 const LOGO_PNG = 'https://acme.example.com/api/storage/logos/2026/11/a-logo.png?email=1'
 const LOGO_SVG = 'https://acme.example.com/api/storage/logos/2026/11/a-logo.svg?email=1'
+
+// FeedbackOS: "Powered by" is off by default, and it is the only link these
+// emails have, so their link checks do not apply here.
+const ONLY_POWERED_BY_LINK = new Set([
+  'conversation-message',
+  'domain-attention',
+  'sending-domain-attention',
+])
+const hasLink = (sample: { name: string; link?: boolean }) =>
+  Boolean(sample.link) && !ONLY_POWERED_BY_LINK.has(sample.name)
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -51,8 +61,9 @@ describe('an unbranded workspace on a real send', () => {
       const sent = await asSent(sample.element())
       expect(bodyStyles(today).length).toBeGreaterThan(5)
       expect(bodyStyles(sent)).toEqual(bodyStyles(today))
-      if (sample.button) expect(sent).toContain('background-color:#FFD43B')
-      if (sample.link && !sample.plain) expect(sent).toContain('color:#b45309')
+      // FeedbackOS: the fork's mail colours.
+      if (sample.button) expect(sent).toContain(`background-color:${colors.primary}`)
+      if (hasLink(sample) && !sample.plain) expect(sent).toContain(`color:${colors.link}`)
     }
   )
 

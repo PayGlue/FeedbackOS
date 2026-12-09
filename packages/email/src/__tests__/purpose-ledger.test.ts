@@ -278,6 +278,32 @@ const singlePurpose: Record<string, Case> = {
         workspaceName: w,
       }),
   ],
+  // FeedbackOS: the fork's own team alerts.
+  sendConversationAssignedEmail: [
+    'notices.conversation_assigned',
+    () =>
+      email.sendConversationAssignedEmail({
+        to,
+        assignedToYou: true,
+        preview: 'Cannot log in',
+        conversationUrl: 'https://acme.test/admin/inbox',
+        workspaceName: w,
+      }),
+  ],
+  sendNewFeedbackEmail: [
+    'notices.new_feedback',
+    () =>
+      email.sendNewFeedbackEmail({
+        to,
+        title: 'Dark mode',
+        preview: 'Please add it',
+        authorName: 'Jordan',
+        boardName: 'Ideas',
+        held: false,
+        url: 'https://acme.test/p/1',
+        workspaceName: w,
+      }),
+  ],
   sendChangelogPublishedEmail: [
     'changelog.new_entry',
     () =>

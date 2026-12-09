@@ -9,6 +9,7 @@ import { render } from '@react-email/components'
 import { ConversationClosedEmail } from '../templates/conversation-closed'
 import { CsatRequestEmail } from '../templates/csat-request'
 import { EmailBrandingProvider } from '../branding'
+import { colors } from '../templates/shared-styles'
 
 const RATING_URLS = [1, 2, 3, 4, 5].map(
   (n) => `https://acme.example/csat?token=t&rating=${n}`
@@ -144,7 +145,8 @@ describe('the rating words in the workspace brand', () => {
     )
     for (const cell of ratingCells(branded)) expect(cell.a).toMatch(/color:#0b5394/)
     for (const cell of ratingCells(await render(request()))) {
-      expect(cell.a).toMatch(/color:#344054/)
+      // FeedbackOS: the dark card's text colour.
+      expect(cell.a).toContain(`color:${colors.text}`)
     }
   })
 })

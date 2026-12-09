@@ -47,7 +47,9 @@ describe('ConversationReplyEmail', () => {
         teamName="Acme"
       />
     )
-    expect(html.match(/>Acme</g)).toHaveLength(1)
+    // FeedbackOS: the header and the "Acme support" line name the workspace
+    // too; the third is the signature, said once.
+    expect(html.match(/>Acme</g)).toHaveLength(3)
   })
 
   it('sits in the branded card with the workspace logo', async () => {

@@ -67,7 +67,6 @@ import { ConversationTeamHeader } from '@/components/shared/conversation/convers
 import { resolveReplyTime } from '@/lib/shared/widget/reply-time'
 import { resolveWidgetAssistant } from '@/lib/shared/widget/assistant-presence'
 import { isStatusPagePublished } from '@/lib/shared/status-settings'
-import { Avatar } from '@/components/ui/avatar'
 import {
   WidgetArticleSkeleton,
   WidgetChangelogListSkeleton,

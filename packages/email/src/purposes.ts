@@ -358,6 +358,22 @@ export const EMAIL_PURPOSES = [
     mode: 'always',
     templates: [{ emailType: 'PlanLimitsEmail' }],
   },
+  // FeedbackOS: the fork's own team alerts. Kept with the personal notices so
+  // the upstream Emails tab rows stay as they are; neither has a switch.
+  {
+    id: 'notices.conversation_assigned',
+    module: 'notices',
+    audience: 'team',
+    mode: 'personal',
+    templates: [{ emailType: 'ConversationAssignedEmail' }],
+  },
+  {
+    id: 'notices.new_feedback',
+    module: 'notices',
+    audience: 'team',
+    mode: 'personal',
+    templates: [{ emailType: 'NewFeedbackEmail' }],
+  },
   {
     // The Messenger install code, sent to whoever a teammate names.
     id: 'notices.messenger_install',

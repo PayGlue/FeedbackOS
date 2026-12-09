@@ -1,7 +1,7 @@
 import { Heading, Section, Text } from '@react-email/components'
 import { EmailLayout } from './email-layout'
-import { BrandLink } from './brand'
-import { colors, eyebrow, typography } from './shared-styles'
+import { BrandEyebrow, BrandLink } from './brand'
+import { colors, typography } from './shared-styles'
 import { ENGLISH_EMAIL, type EmailLocale } from '../i18n'
 import { CSAT_MESSAGES as M, RatingLinks } from './rating-links'
 import { WorkspaceFooterText } from './footer-text'
@@ -41,7 +41,7 @@ export function ConversationClosedEmail({
 
   return (
     <EmailLayout preview={intro} logoUrl={logoUrl} logoAlt={workspaceName} i18n={i18n}>
-      <Text style={eyebrow}>{workspaceName} support</Text>
+      <BrandEyebrow>{workspaceName} support</BrandEyebrow>
       <Heading style={typography.h1}>
         {variant === 'auto_closed' ? 'Conversation closed' : 'Conversation resolved'}
       </Heading>

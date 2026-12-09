@@ -366,11 +366,11 @@ const GROUPS: Record<Group, Phrase[]> = {
     { en: '{s} sent you a message.', de: '{s} hat dir eine Nachricht geschickt.' },
     { en: 'View conversation', de: 'Gespräch ansehen', at: 'link' },
     {
-      en: 'You received this email because you have an open conversation with this team.',
+      en: "You're receiving this because you have an open conversation with this team.",
       de: `${REASON} du ein offenes Gespräch mit diesem Team hast.`,
     },
     {
-      en: 'You received this email because {w} sent you a message.',
+      en: "You're receiving this because {w} sent you a message.",
       de: `${REASON} {w} dir eine Nachricht geschickt hat.`,
     },
     {
@@ -378,7 +378,7 @@ const GROUPS: Record<Group, Phrase[]> = {
       de: 'Klick auf ein Gesicht, um uns zu bewerten.',
     },
     {
-      en: 'You received this email because you had a conversation with {w}.',
+      en: "You're receiving this because you had a conversation with {w}.",
       de: `${REASON} du ein Gespräch mit {w} hattest.`,
     },
 
@@ -389,7 +389,7 @@ const GROUPS: Record<Group, Phrase[]> = {
     { en: '{s} sent a new message in {w}.', de: '{s} hat eine neue Nachricht in {w} geschickt.' },
     { en: 'Open inbox', de: 'Posteingang öffnen', at: 'link' },
     {
-      en: 'You received this email because you are a member of this workspace.',
+      en: "You're receiving this because you are a member of this workspace.",
       de: `${REASON} du Mitglied in diesem Workspace bist.`,
     },
     {
@@ -417,7 +417,7 @@ const GROUPS: Record<Group, Phrase[]> = {
     { en: 'A conversation was assigned to you.', de: 'Dir wurde ein Gespräch zugewiesen.' },
     { en: 'Open conversation', de: 'Gespräch öffnen', at: 'link' },
     {
-      en: 'You received this email because a conversation was assigned in {w}.',
+      en: "You're receiving this because a conversation was assigned in {w}.",
       de: `${REASON} in {w} ein Gespräch zugewiesen wurde.`,
     },
     {
@@ -437,13 +437,14 @@ const GROUPS: Record<Group, Phrase[]> = {
     // The note mail's stand-in name above the quoted note.
     { en: 'A teammate', de: 'Jemand aus deinem Team' },
     {
-      en: 'You received this email because you were mentioned in {w}.',
+      en: "You're receiving this because you were mentioned in {w}.",
       de: `${REASON} du in {w} erwähnt wurdest.`,
     },
   ],
 
   // --- Tickets ------------------------------------------------------------
   ticket: [
+    { en: 'Open inbox', de: 'Posteingang öffnen', at: 'link' },
     {
       en: "You're receiving this because you opened ticket {l} at {w}.",
       de: `${REASON} du das Ticket {l} bei {w} eröffnet hast.`,
@@ -590,7 +591,7 @@ const GROUPS: Record<Group, Phrase[]> = {
       en: 'Click the button below to set a new password. This link expires in 24 hours.',
       de: 'Klick auf den Button, um ein neues Passwort festzulegen. Der Link gilt 24 Stunden.',
     },
-    { en: 'Reset Password', de: 'Passwort zurücksetzen', at: 'link' },
+    { en: 'Reset password', de: 'Passwort zurücksetzen', at: 'link' },
     {
       en: "If you didn't request a password reset, you can safely ignore this email.",
       de: 'Wenn du kein neues Passwort angefordert hast, kannst du diese Mail einfach ignorieren.',
@@ -625,10 +626,10 @@ const GROUPS: Record<Group, Phrase[]> = {
       at: 'heading',
     },
     { en: "You've been invited to {w}", de: 'Du bist zu {w} eingeladen', at: 'heading' },
-    { en: "You've been invited!", de: 'Du bist eingeladen!', at: 'heading' },
+    { en: "You've been invited", de: 'Du bist eingeladen', at: 'heading' },
     {
-      en: "You've been invited to access the {w} portal. Click below to accept and sign in.",
-      de: 'Du bist zum Portal von {w} eingeladen. Klick unten, um die Einladung anzunehmen und dich anzumelden.',
+      en: 'Accept the invitation to sign in to the {w} portal.',
+      de: 'Nimm die Einladung an, um dich im Portal von {w} anzumelden.',
     },
     { en: 'Accept invitation', de: 'Einladung annehmen', at: 'link' },
     {
@@ -648,15 +649,15 @@ const GROUPS: Record<Group, Phrase[]> = {
   // --- Feedback portal ----------------------------------------------------
   feedback: [
     {
-      en: 'You received this email because you submitted this feedback.',
+      en: "You're receiving this because you submitted this feedback.",
       de: `${REASON} du dieses Feedback eingereicht hast.`,
     },
     {
-      en: 'You received this email because you follow this post.',
+      en: "You're receiving this because you follow this post.",
       de: `${REASON} du diesem Beitrag folgst.`,
     },
     {
-      en: 'Your feedback is now {s}!',
+      en: 'Your feedback is now {s}',
       de: 'Dein Feedback hat jetzt den Status {s}!',
       anchor: 'end',
       at: 'heading',
@@ -675,7 +676,7 @@ const GROUPS: Record<Group, Phrase[]> = {
       en: 'The status of a post you follow has been updated on {w}.',
       de: 'Der Status eines Beitrags, dem du folgst, hat sich bei {w} geändert.',
     },
-    { en: 'View Feedback', de: 'Feedback ansehen', at: 'link' },
+    { en: 'View feedback', de: 'Feedback ansehen', at: 'link' },
     { en: 'New comment on "{t}"', de: 'Neuer Kommentar zu „{t}“', at: 'heading' },
     { en: 'New comment on your feedback', de: 'Neuer Kommentar zu deinem Feedback', at: 'heading' },
     {
@@ -697,7 +698,7 @@ const GROUPS: Record<Group, Phrase[]> = {
     { en: '{n:who} mentioned you in {t}.', de: '{n} hat dich in {t} erwähnt.' },
     { en: 'Turn off all email', de: 'Alle Mails abbestellen', at: 'link' },
     {
-      en: 'You received this email because you were mentioned in {w}.',
+      en: "You're receiving this because you were mentioned in {w}.",
       de: `${REASON} du in {w} erwähnt wurdest.`,
     },
     { en: 'Approve new feedback: {t}', de: 'Neues Feedback freigeben: {t}', at: 'heading' },
@@ -717,7 +718,7 @@ const GROUPS: Record<Group, Phrase[]> = {
     { en: 'View post', de: 'Beitrag ansehen', at: 'link' },
     { en: 'View comment', de: 'Kommentar ansehen', at: 'link' },
     {
-      en: 'You received this email because you are on the {w} team.',
+      en: "You're receiving this because you are on the {w} team.",
       de: `${REASON} du im Team von {w} bist.`,
     },
     { en: 'Your comment is now public', de: 'Dein Kommentar ist jetzt öffentlich', at: 'heading' },
@@ -749,11 +750,11 @@ const GROUPS: Record<Group, Phrase[]> = {
       de: 'Das Team von {w} hat deinen Beitrag geprüft und sich entschieden, ihn nicht zu veröffentlichen.',
     },
     {
-      en: 'You received this email because you wrote this comment on {w}.',
+      en: "You're receiving this because you wrote this comment on {w}.",
       de: `${REASON} du diesen Kommentar bei {w} geschrieben hast.`,
     },
     {
-      en: 'You received this email because you wrote this post on {w}.',
+      en: "You're receiving this because you wrote this post on {w}.",
       de: `${REASON} du diesen Beitrag bei {w} geschrieben hast.`,
     },
   ],
@@ -767,9 +768,9 @@ const GROUPS: Record<Group, Phrase[]> = {
       en: '{w} just published a product update.',
       de: '{w} hat gerade ein Produktupdate veröffentlicht.',
     },
-    { en: 'View Update', de: 'Update ansehen', at: 'link' },
+    { en: 'View update', de: 'Update ansehen', at: 'link' },
     {
-      en: "You received this email because you're subscribed to changelog updates.",
+      en: "You're receiving this because you're subscribed to changelog updates.",
       de: `${REASON} du den Changelog abonniert hast.`,
     },
     { en: 'Unsubscribe from the changelog', de: 'Changelog abbestellen', at: 'link' },
@@ -785,7 +786,7 @@ const GROUPS: Record<Group, Phrase[]> = {
     { en: 'Affected services', de: 'Betroffene Dienste' },
     { en: 'View live status', de: 'Aktuellen Status ansehen', at: 'link' },
     {
-      en: "You received this email because you're subscribed to status updates.",
+      en: "You're receiving this because you're subscribed to status updates.",
       de: `${REASON} du Statusmeldungen abonniert hast.`,
     },
     { en: 'Unsubscribe from status updates', de: 'Statusmeldungen abbestellen', at: 'link' },
@@ -856,7 +857,7 @@ const GROUPS: Record<Group, Phrase[]> = {
       at: 'heading',
     },
     {
-      en: 'A recovery code was used to sign in for {w}',
+      en: 'A recovery code was used to sign in to {w}',
       de: 'Jemand hat sich mit einem Wiederherstellungscode bei {w} angemeldet',
       at: 'heading',
     },
@@ -976,6 +977,14 @@ const GROUPS: Record<Group, Phrase[]> = {
 
   // --- Plan limits (billing) ----------------------------------------------
   plan: [
+    {
+      en: "You're receiving this because you manage billing for {w}.",
+      de: 'Du bekommst diese Mail, weil du die Abrechnung von {w} verwaltest.',
+    },
+    {
+      en: "You're receiving this because you manage billing.",
+      de: 'Du bekommst diese Mail, weil du die Abrechnung verwaltest.',
+    },
     {
       en: '{n:workspace}: some features pause after {d:appDate}',
       de: '{n}: Einige Funktionen pausieren nach {d}',

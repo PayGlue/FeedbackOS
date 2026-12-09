@@ -18,6 +18,8 @@
 import { ENGLISH_EMAIL, type EmailLocale } from './i18n'
 import {
   sendChangelogPublishedEmail,
+  sendConversationAssignedEmail,
+  sendNewFeedbackEmail,
   sendConversationAutoAckEmail,
   sendConversationClosedEmail,
   sendConversationMessageEmail,
@@ -260,6 +262,29 @@ const SAMPLES: Record<string, Sample> = {
   'ConversationMessageEmail//team': conversationSample('visitor_message', 'messenger'),
   'ConversationMessageEmail//customers': conversationSample('agent_reply', 'messenger'),
   ConversationReplyEmail: conversationSample('agent_reply', 'email'),
+  // FeedbackOS: the fork's own team alerts.
+  ConversationAssignedEmail: (ctx) =>
+    sendConversationAssignedEmail({
+      to: ctx.to,
+      assignedToYou: true,
+      customerName: CUSTOMER,
+      preview: 'Charged twice this month',
+      conversationUrl: links(ctx).inbox,
+      preferencesUrl: links(ctx).preferences,
+      ...common(ctx),
+    }),
+  NewFeedbackEmail: (ctx) =>
+    sendNewFeedbackEmail({
+      to: ctx.to,
+      title: POST_TITLE,
+      preview: 'A CSV export of the monthly report would save us a lot of copying.',
+      authorName: CUSTOMER,
+      boardName: 'Ideas',
+      held: false,
+      url: links(ctx).post,
+      preferencesUrl: links(ctx).preferences,
+      ...common(ctx),
+    }),
   NoteMentionEmail: (ctx) =>
     sendNoteMentionEmail({
       to: ctx.to,

@@ -39,6 +39,7 @@ import { n8nSetup } from '@/integrations/n8n/ui/n8n-setup'
 import { notionSetup } from '@/integrations/notion/ui/notion-setup'
 import { ntfySetup } from '@/integrations/ntfy/ui/ntfy-setup'
 import { salesforceSetup } from '@/integrations/salesforce/ui/salesforce-setup'
+import { parsecSetup } from '@/integrations/parsec/ui/parsec-setup'
 import { segmentSetup } from '@/integrations/segment/ui/segment-setup'
 import { shortcutSetup } from '@/integrations/shortcut/ui/shortcut-setup'
 import { slackSetup } from '@/integrations/slack/ui/slack-setup'
@@ -585,20 +586,7 @@ export const INTEGRATION_SETTINGS: Record<string, IntegrationSettingsEntry> = {
     catalog: catalogs.parsecCatalog,
     Icon: getIntegrationIcon('parsec')!,
     ConnectionActions: ParsecConnectionActions,
-    setup: {
-      title: 'Connect your Parsec instance',
-      description: 'Connect Parsec to create issues from tickets and carry their status back.',
-      steps: [
-        <p key="1">
-          Create a personal API key in your Parsec account settings. Issues appear under that
-          account, so a dedicated one reads better.
-        </p>,
-        <p key="2">Enter the addresses of your instance and paste the key below.</p>,
-        <p key="3">
-          Select the project, turn on status sync and map its columns to your ticket statuses.
-        </p>,
-      ],
-    },
+    setup: parsecSetup,
     renderConfig: ({ integration, isConnected }) => (
       <ParsecConfig
         integrationId={integration.id}
