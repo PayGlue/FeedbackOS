@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Work item harus milik organisasi yang terhubung ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Issue harus milik situs Jira yang terhubung ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Issue harus milik repositori yang terhubung ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Issue harus milik instans yang terhubung ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Issue harus milik proyek yang terhubung ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Tidak dapat menyelesaikan permintaan sinkronisasi ini. Muat ulang dan coba lagi.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Item sinkronisasi tidak tersedia",
   "admin.shell.errorNotice.code.syncNotPermitted": "Tidak diizinkan",

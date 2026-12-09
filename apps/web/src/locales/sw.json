@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Kipengele cha kazi lazima kiwe cha shirika lililounganishwa ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Suala lazima liwe la tovuti ya Jira iliyounganishwa ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Suala lazima liwe la hazina iliyounganishwa ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Suala lazima liwe la mfano uliounganishwa ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Suala lazima liwe la mradi uliounganishwa ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Imeshindwa kukamilisha ombi hili la usawazishaji. Onyesha upya na ujaribu tena.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Kipengele cha usawazishaji hakipatikani",
   "admin.shell.errorNotice.code.syncNotPermitted": "Hairuhusiwi",

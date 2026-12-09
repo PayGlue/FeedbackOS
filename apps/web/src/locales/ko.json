@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "작업 항목은 연결된 조직({organization})에 속해야 해요",
   "admin.shell.errorNotice.code.siteMismatch": "이슈는 연결된 Jira 사이트({host})에 속해야 해요",
   "admin.shell.errorNotice.code.repoMismatch": "이슈는 연결된 저장소({repository})에 속해야 해요",
+  "admin.shell.errorNotice.code.instanceMismatch": "이슈는 연결된 인스턴스({host})에 속해야 해요",
+  "admin.shell.errorNotice.code.projectMismatch": "이슈는 연결된 프로젝트({project})에 속해야 해요",
   "admin.shell.errorNotice.code.syncRequestFailed": "이 동기화 요청을 완료하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "동기화 항목을 사용할 수 없어요",
   "admin.shell.errorNotice.code.syncNotPermitted": "허용되지 않아요",

@@ -7720,6 +7720,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "يجب أن ينتمي عنصر العمل إلى المؤسسة المتصلة ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "يجب أن تنتمي المهمة إلى موقع Jira المتصل ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "يجب أن تنتمي المهمة إلى المستودع المتصل ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "يجب أن تنتمي المهمة إلى المثيل المتصل ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "يجب أن تنتمي المهمة إلى المشروع المتصل ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "تعذّر إكمال طلب المزامنة هذا. حدّث الصفحة وحاول مرة أخرى.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "عنصر المزامنة غير متاح",
   "admin.shell.errorNotice.code.syncNotPermitted": "غير مسموح",

@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Item kerja mesti milik organisasi yang disambungkan ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Isu mesti milik laman Jira yang disambungkan ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Isu mesti milik repositori yang disambungkan ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Isu mesti milik instans yang disambungkan ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Isu mesti milik projek yang disambungkan ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Tidak dapat melengkapkan permintaan penyegerakan ini. Muat semula dan cuba lagi.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Item penyegerakan tidak tersedia",
   "admin.shell.errorNotice.code.syncNotPermitted": "Tidak dibenarkan",

@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Tööüksus peab kuuluma ühendatud organisatsiooni ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Probleem peab kuuluma ühendatud Jira saidile ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Probleem peab kuuluma ühendatud repositooriumi ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Probleem peab kuuluma ühendatud eksemplarile ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Probleem peab kuuluma ühendatud projekti ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Seda sünkroonimispäringut ei õnnestunud lõpule viia. Värskenda lehte ja proovi uuesti.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Sünkroonimise kirje pole saadaval",
   "admin.shell.errorNotice.code.syncNotPermitted": "Pole lubatud",

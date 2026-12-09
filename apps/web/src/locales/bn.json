@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "ওয়ার্ক আইটেমটি সংযুক্ত সংস্থার ({organization}) হতে হবে",
   "admin.shell.errorNotice.code.siteMismatch": "ইস্যুটি সংযুক্ত Jira সাইটের ({host}) হতে হবে",
   "admin.shell.errorNotice.code.repoMismatch": "ইস্যুটি সংযুক্ত রিপোজিটরির ({repository}) হতে হবে",
+  "admin.shell.errorNotice.code.instanceMismatch": "ইস্যুটি সংযুক্ত ইনস্ট্যান্সের ({host}) হতে হবে",
+  "admin.shell.errorNotice.code.projectMismatch": "ইস্যুটি সংযুক্ত প্রজেক্টের ({project}) হতে হবে",
   "admin.shell.errorNotice.code.syncRequestFailed": "এই সিঙ্ক অনুরোধ সম্পন্ন করা যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।",
   "admin.shell.errorNotice.code.syncItemUnavailable": "সিঙ্ক আইটেম পাওয়া যাচ্ছে না",
   "admin.shell.errorNotice.code.syncNotPermitted": "অনুমতি নেই",

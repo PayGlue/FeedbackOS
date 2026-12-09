@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "A munkaelemnek a csatlakoztatott szervezethez kell tartoznia ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "A feladatnak a csatlakoztatott Jira-webhelyhez kell tartoznia ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "A feladatnak a csatlakoztatott tárolóhoz kell tartoznia ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "A feladatnak a csatlakoztatott példányhoz kell tartoznia ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "A feladatnak a csatlakoztatott projekthez kell tartoznia ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Nem sikerült végrehajtani ezt a szinkronizálási kérést. Frissítsd az oldalt, és próbáld újra.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "A szinkronizált elem nem érhető el",
   "admin.shell.errorNotice.code.syncNotPermitted": "Nem engedélyezett",

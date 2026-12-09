@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Dapat kabilang ang work item sa nakakonektang organisasyon ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Dapat kabilang ang issue sa nakakonektang Jira site ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Dapat kabilang ang issue sa nakakonektang repository ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Dapat kabilang ang issue sa nakakonektang instance ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Dapat kabilang ang issue sa nakakonektang project ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Hindi makumpleto ang sync request na ito. I-refresh at subukan ulit.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Hindi available ang sync item",
   "admin.shell.errorNotice.code.syncNotPermitted": "Hindi pinapayagan",

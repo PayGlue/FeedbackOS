@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Il work item deve appartenere all’organizzazione connessa ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "La issue deve appartenere al sito Jira connesso ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "La issue deve appartenere al repository connesso ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "La issue deve appartenere all'istanza connessa ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "La issue deve appartenere al progetto connesso ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Impossibile completare questa richiesta di sincronizzazione. Aggiorna la pagina e riprova.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Elemento di sincronizzazione non disponibile",
   "admin.shell.errorNotice.code.syncNotPermitted": "Non consentito",

@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Darba vienumam jāpieder pievienotajai organizācijai ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Problēmai jāpieder pievienotajai Jira vietnei ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Problēmai jāpieder pievienotajam repozitorijam ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Problēmai jāpieder pievienotajai instancei ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Problēmai jāpieder pievienotajam projektam ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Neizdevās izpildīt šo sinhronizācijas pieprasījumu. Atsvaidziniet lapu un mēģiniet vēlreiz.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Sinhronizācijas vienums nav pieejams",
   "admin.shell.errorNotice.code.syncNotPermitted": "Nav atļauts",

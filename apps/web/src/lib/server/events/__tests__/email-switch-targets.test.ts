@@ -47,6 +47,8 @@ vi.mock('../targets', () => {
     getTicketRepliedEmailTargets: async () => h.replied,
     getTicketResolvedEmailTargets: async () => h.resolved,
     getTicketAssignedEmailTargets: empty,
+    // FeedbackOS: the assignee's email for a conversation.
+    getConversationAssignedEmailTargets: empty,
     getSlaEmailTargets: empty,
     getConversationNoteMentionedEmailTargets: empty,
     getModerationDecisionTargets: empty,

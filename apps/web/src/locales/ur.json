@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "ورک آئٹم کا کنکٹ شدہ تنظیم ({organization}) سے تعلق ہونا ضروری ہے",
   "admin.shell.errorNotice.code.siteMismatch": "ایشو کا کنکٹ شدہ Jira سائٹ ({host}) سے تعلق ہونا ضروری ہے",
   "admin.shell.errorNotice.code.repoMismatch": "ایشو کا کنکٹ شدہ ریپوزیٹری ({repository}) سے تعلق ہونا ضروری ہے",
+  "admin.shell.errorNotice.code.instanceMismatch": "ایشو کا کنکٹ شدہ انسٹینس ({host}) سے تعلق ہونا ضروری ہے",
+  "admin.shell.errorNotice.code.projectMismatch": "ایشو کا کنکٹ شدہ پروجیکٹ ({project}) سے تعلق ہونا ضروری ہے",
   "admin.shell.errorNotice.code.syncRequestFailed": "ہم آہنگی کی یہ درخواست مکمل نہیں ہو سکی۔ صفحہ ریفریش کریں اور دوبارہ کوشش کریں۔",
   "admin.shell.errorNotice.code.syncItemUnavailable": "ہم آہنگی کا آئٹم دستیاب نہیں",
   "admin.shell.errorNotice.code.syncNotPermitted": "اجازت نہیں",

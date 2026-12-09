@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "L’element de treball ha de pertànyer a l’organització connectada ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "La incidència ha de pertànyer al lloc de Jira connectat ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "La incidència ha de pertànyer al repositori connectat ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "La incidència ha de pertànyer a la instància connectada ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "La incidència ha de pertànyer al projecte connectat ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "No s’ha pogut completar aquesta sol·licitud de sincronització. Actualitza la pàgina i torna-ho a provar.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "L’element de sincronització no està disponible",
   "admin.shell.errorNotice.code.syncNotPermitted": "No està permès",

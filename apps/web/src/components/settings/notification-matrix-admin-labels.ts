@@ -16,6 +16,17 @@ export const ADMIN_TYPE_LABELS: Partial<
       defaultMessage: 'A post is assigned to you',
     },
   },
+  // FeedbackOS: the team alert for feedback from outside the team.
+  post_submitted: {
+    label: {
+      id: 'portal.settings.notifications.type.postSubmitted.label',
+      defaultMessage: 'New feedback',
+    },
+    description: {
+      id: 'portal.settings.notifications.type.postSubmitted.description',
+      defaultMessage: 'Someone outside the team posts feedback',
+    },
+  },
   chat_message: {
     label: {
       id: 'portal.settings.notifications.type.chatMessage.label',

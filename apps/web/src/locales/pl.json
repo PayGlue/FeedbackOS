@@ -7720,6 +7720,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Element roboczy musi należeć do połączonej organizacji ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Zadanie musi należeć do połączonej witryny Jira ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Zadanie musi należeć do połączonego repozytorium ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Zadanie musi należeć do połączonej instancji ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Zadanie musi należeć do połączonego projektu ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Nie udało się ukończyć tego żądania synchronizacji. Odśwież stronę i spróbuj ponownie.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Element synchronizacji jest niedostępny",
   "admin.shell.errorNotice.code.syncNotPermitted": "Brak uprawnień",

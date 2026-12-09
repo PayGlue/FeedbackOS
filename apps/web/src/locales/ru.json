@@ -7720,6 +7720,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Рабочий элемент должен относиться к подключённой организации ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Задача должна относиться к подключённому сайту Jira ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Задача должна относиться к подключённому репозиторию ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Задача должна относиться к подключённому экземпляру ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Задача должна относиться к подключённому проекту ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Не удалось выполнить этот запрос синхронизации. Обновите страницу и попробуйте снова.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Элемент синхронизации недоступен",
   "admin.shell.errorNotice.code.syncNotPermitted": "Нет доступа",

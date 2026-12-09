@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Работният елемент трябва да принадлежи на свързаната организация ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Задачата трябва да принадлежи на свързания сайт в Jira ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Задачата трябва да принадлежи на свързаното хранилище ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Задачата трябва да принадлежи на свързания екземпляр ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Задачата трябва да принадлежи на свързания проект ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Тази заявка за синхронизиране не можа да завърши. Опреснете страницата и опитайте отново.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Елементът за синхронизиране не е наличен",
   "admin.shell.errorNotice.code.syncNotPermitted": "Не е разрешено",

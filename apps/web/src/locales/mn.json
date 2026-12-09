@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Ажлын нэгж холбогдсон байгууллагад хамаарах ёстой ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Асуудал холбогдсон Jira сайтад хамаарах ёстой ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Асуудал холбогдсон репозиторид хамаарах ёстой ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Асуудал холбогдсон инстансад хамаарах ёстой ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Асуудал холбогдсон төсөлд хамаарах ёстой ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Энэ синкийн хүсэлтийг гүйцэтгэж чадсангүй. Шинэчлээд дахин оролдоно уу.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Синкийн зүйл ашиглах боломжгүй",
   "admin.shell.errorNotice.code.syncNotPermitted": "Зөвшөөрөгдөөгүй",

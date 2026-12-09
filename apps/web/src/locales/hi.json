@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "वर्क आइटम कनेक्ट किए गए संगठन ({organization}) का होना चाहिए",
   "admin.shell.errorNotice.code.siteMismatch": "इश्यू कनेक्ट की गई Jira साइट ({host}) का होना चाहिए",
   "admin.shell.errorNotice.code.repoMismatch": "इश्यू कनेक्ट की गई रिपॉज़िटरी ({repository}) का होना चाहिए",
+  "admin.shell.errorNotice.code.instanceMismatch": "इश्यू कनेक्ट किए गए इंस्टेंस ({host}) का होना चाहिए",
+  "admin.shell.errorNotice.code.projectMismatch": "इश्यू कनेक्ट किए गए प्रोजेक्ट ({project}) का होना चाहिए",
   "admin.shell.errorNotice.code.syncRequestFailed": "यह सिंक अनुरोध पूरा नहीं हो सका। पेज रीफ़्रेश करें और फिर से कोशिश करें।",
   "admin.shell.errorNotice.code.syncItemUnavailable": "सिंक आइटम उपलब्ध नहीं है",
   "admin.shell.errorNotice.code.syncNotPermitted": "अनुमति नहीं है",

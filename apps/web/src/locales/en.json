@@ -7761,6 +7761,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Work item must belong to the connected organization ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Issue must belong to the connected Jira site ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Issue must belong to the connected repository ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Issue must belong to the connected instance ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Issue must belong to the connected project ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Could not complete this sync request. Refresh and try again.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Sync item unavailable",
   "admin.shell.errorNotice.code.syncNotPermitted": "Not permitted",

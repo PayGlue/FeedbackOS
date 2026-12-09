@@ -145,6 +145,8 @@ const EXPECTED: Record<string, Expectation> = {
   'integrations/make/server/functions.ts#saveMakeWebhookFn': { connects: true },
   'integrations/n8n/server/functions.ts#saveN8nWebhookFn': { connects: true },
   'integrations/ntfy/server/functions.ts#saveNtfyFn': { connects: true },
+  // FeedbackOS: the Parsec connection.
+  'integrations/parsec/server/functions.ts#saveParsecConnectionFn': { connects: true },
   'integrations/shortcut/server/functions.ts#saveShortcutTokenFn': { connects: true },
   'integrations/stripe/server/functions.ts#saveStripeKeyFn': { connects: true },
   'integrations/zapier/server/functions.ts#saveZapierWebhookFn': { connects: true },

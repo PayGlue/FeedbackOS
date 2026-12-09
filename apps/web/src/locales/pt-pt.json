@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "O item de trabalho tem de pertencer à organização ligada ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "A issue tem de pertencer ao site do Jira ligado ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "A issue tem de pertencer ao repositório ligado ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "A issue tem de pertencer à instância ligada ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "A issue tem de pertencer ao projeto ligado ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Não foi possível concluir este pedido de sincronização. Atualize a página e tente novamente.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Item de sincronização indisponível",
   "admin.shell.errorNotice.code.syncNotPermitted": "Não permitido",

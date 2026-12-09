@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Το work item πρέπει να ανήκει στον συνδεδεμένο οργανισμό ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Το ζήτημα πρέπει να ανήκει στον συνδεδεμένο ιστότοπο Jira ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Το ζήτημα πρέπει να ανήκει στο συνδεδεμένο αποθετήριο ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Το ζήτημα πρέπει να ανήκει στη συνδεδεμένη παρουσία ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Το ζήτημα πρέπει να ανήκει στο συνδεδεμένο έργο ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Δεν ήταν δυνατή η ολοκλήρωση αυτού του αιτήματος συγχρονισμού. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Το στοιχείο συγχρονισμού δεν είναι διαθέσιμο",
   "admin.shell.errorNotice.code.syncNotPermitted": "Δεν επιτρέπεται",

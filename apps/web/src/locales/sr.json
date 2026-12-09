@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Радна ставка мора да припада повезаној организацији ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Задатак мора да припада повезаном Jira сајту ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Задатак мора да припада повезаном репозиторијуму ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Задатак мора да припада повезаној инстанци ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Задатак мора да припада повезаном пројекту ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Овај захтев за синхронизацију није могуће довршити. Освежите страницу и покушајте поново.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Ставка синхронизације није доступна",
   "admin.shell.errorNotice.code.syncNotPermitted": "Није дозвољено",

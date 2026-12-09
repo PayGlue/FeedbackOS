@@ -408,6 +408,15 @@ export const ERROR_CODE_MESSAGES = {
     id: 'admin.shell.errorNotice.code.repoMismatch',
     defaultMessage: 'Issue must belong to the connected repository ({repository})',
   },
+  // FeedbackOS: the Parsec connection's refusals.
+  INSTANCE_MISMATCH: {
+    id: 'admin.shell.errorNotice.code.instanceMismatch',
+    defaultMessage: 'Issue must belong to the connected instance ({host})',
+  },
+  PROJECT_MISMATCH: {
+    id: 'admin.shell.errorNotice.code.projectMismatch',
+    defaultMessage: 'Issue must belong to the connected project ({project})',
+  },
   SYNC_REQUEST_FAILED: {
     id: 'admin.shell.errorNotice.code.syncRequestFailed',
     defaultMessage: 'Could not complete this sync request. Refresh and try again.',
@@ -473,6 +482,7 @@ export const ERROR_CODE_VALUE_NAMES = [
   'host',
   'organization',
   'repository',
+  'project',
 ] as const
 
 export type ErrorCode = keyof typeof ERROR_CODE_MESSAGES

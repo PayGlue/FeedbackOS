@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Elementul de lucru trebuie să aparțină organizației conectate ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Problema trebuie să aparțină site-ului Jira conectat ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Problema trebuie să aparțină repositoryului conectat ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Problema trebuie să aparțină instanței conectate ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Problema trebuie să aparțină proiectului conectat ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Această cerere de sincronizare nu a putut fi finalizată. Reîmprospătați pagina și încercați din nou.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Elementul sincronizat nu este disponibil",
   "admin.shell.errorNotice.code.syncNotPermitted": "Nepermis",

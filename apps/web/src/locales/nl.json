@@ -7720,6 +7720,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Het werkitem moet bij de verbonden organisatie horen ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "De issue moet bij de verbonden Jira-site horen ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "De issue moet bij de verbonden repository horen ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "De issue moet bij de verbonden instantie horen ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "De issue moet bij het verbonden project horen ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Dit synchronisatieverzoek kon niet worden voltooid. Vernieuw de pagina en probeer het opnieuw.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Synchronisatie-item niet beschikbaar",
   "admin.shell.errorNotice.code.syncNotPermitted": "Niet toegestaan",

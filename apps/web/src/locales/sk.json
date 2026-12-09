@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Pracovná položka musí patriť do pripojenej organizácie ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Úloha musí patriť na pripojenú lokalitu Jira ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Úloha musí patriť do pripojeného repozitára ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Úloha musí patriť do pripojenej inštancie ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Úloha musí patriť do pripojeného projektu ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Túto žiadosť o synchronizáciu sa nepodarilo dokončiť. Obnovte stránku a skúste to znova.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Položka synchronizácie nie je dostupná",
   "admin.shell.errorNotice.code.syncNotPermitted": "Nepovolené",

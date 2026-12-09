@@ -7720,6 +7720,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "工作項目必須屬於已連線的組織（{organization}）",
   "admin.shell.errorNotice.code.siteMismatch": "事項必須屬於已連線的 Jira 網站（{host}）",
   "admin.shell.errorNotice.code.repoMismatch": "事項必須屬於已連線的儲存庫（{repository}）",
+  "admin.shell.errorNotice.code.instanceMismatch": "事項必須屬於已連線的執行個體（{host}）",
+  "admin.shell.errorNotice.code.projectMismatch": "事項必須屬於已連線的專案（{project}）",
   "admin.shell.errorNotice.code.syncRequestFailed": "無法完成這個同步請求。請重新整理頁面後再試一次。",
   "admin.shell.errorNotice.code.syncItemUnavailable": "同步項目無法使用",
   "admin.shell.errorNotice.code.syncNotPermitted": "沒有權限",

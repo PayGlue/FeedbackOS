@@ -1,7 +1,7 @@
 /**
  * Emails use the workspace brand: the button, links and header follow the
  * portal theme's main colour, worked out as hex that reads on the white email
- * card. A workspace with no brand keeps the default gold and amber look. The
+ * card. A workspace with no brand keeps the default look. The
  * theme is workspace-wide, so these run only in the isolated job
  * (E2E_SUPPORT_ISOLATED=1, one worker, own database) and put it back.
  * A failed brand read is covered by unit tests (email-branding.test.ts).
@@ -82,7 +82,7 @@ test(
 )
 
 test(
-  'EML-BRAND-2 a workspace with no brand keeps the default gold and amber look',
+  'EML-BRAND-2 a workspace with no brand keeps the default look',
   { tag: ['@core', '@isolated'] },
   async ({ marker }) => {
     const email = `${marker}@customers.example`
@@ -91,7 +91,8 @@ test(
     const button = buttonStyle(mail.HTML)
     expect(cssValue(button, 'background-color')).toBe(DEFAULT_LOOK.fill)
     expect(cssValue(button, 'color')).toBe(DEFAULT_LOOK.ink)
-    expect(cssValue(button, 'border-radius')).toBe('8px')
+    // FeedbackOS: the fork's buttons are a little rounder.
+    expect(cssValue(button, 'border-radius')).toBe('10px')
     const invite = fallbackLinkStyle(mail.HTML)
     expect(cssValue(invite, 'color')).toBe(DEFAULT_LOOK.link)
     // No logo and no brand: the default logo, not the workspace name.

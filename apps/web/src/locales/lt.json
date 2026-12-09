@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Darbo elementas turi priklausyti prijungtai organizacijai ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Užduotis turi priklausyti prijungtai Jira svetainei ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Užduotis turi priklausyti prijungtai saugyklai ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Užduotis turi priklausyti prijungtam egzemplioriui ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Užduotis turi priklausyti prijungtam projektui ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Nepavyko įvykdyti šios sinchronizavimo užklausos. Atnaujinkite puslapį ir bandykite dar kartą.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Sinchronizavimo elementas nepasiekiamas",
   "admin.shell.errorNotice.code.syncNotPermitted": "Neleidžiama",

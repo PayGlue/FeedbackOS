@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "פריט העבודה חייב להיות שייך לארגון המחובר ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "הבעיה חייבת להיות שייכת לאתר Jira המחובר ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "הבעיה חייבת להיות שייכת למאגר המחובר ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "הבעיה חייבת להיות שייכת למופע המחובר ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "הבעיה חייבת להיות שייכת לפרויקט המחובר ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "לא הצלחנו להשלים את בקשת הסנכרון. רעננו ונסו שוב.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "פריט הסנכרון לא זמין",
   "admin.shell.errorNotice.code.syncNotPermitted": "אין הרשאה",

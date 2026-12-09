@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Mục công việc phải thuộc tổ chức đã kết nối ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Vấn đề phải thuộc trang Jira đã kết nối ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Vấn đề phải thuộc kho mã đã kết nối ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Vấn đề phải thuộc phiên bản đã kết nối ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Vấn đề phải thuộc dự án đã kết nối ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Không thể hoàn tất yêu cầu đồng bộ này. Hãy làm mới và thử lại.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Mục đồng bộ không khả dụng",
   "admin.shell.errorNotice.code.syncNotPermitted": "Không được phép",

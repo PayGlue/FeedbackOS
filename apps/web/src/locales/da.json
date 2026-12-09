@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Arbejdsemnet skal tilhøre den forbundne organisation ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Issuet skal tilhøre det forbundne Jira-site ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Issuet skal tilhøre det forbundne repository ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Issuet skal tilhøre den forbundne instans ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Issuet skal tilhøre det forbundne projekt ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Synkroniseringsanmodningen kunne ikke gennemføres. Opdater siden, og prøv igen.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Synkroniseringselementet er ikke tilgængeligt",
   "admin.shell.errorNotice.code.syncNotPermitted": "Ikke tilladt",

@@ -50,12 +50,13 @@ describe('GET /.well-known/security.txt', () => {
 
   it('carries the required and expected fields', async () => {
     const body = await (await route.options.server.handlers.GET()).text()
+    // FeedbackOS: the fork's contact and repository.
     expect(valuesOf(body, 'Contact')).toEqual([
-      'mailto:security@quackback.io',
-      'https://github.com/QuackbackIO/quackback/security/advisories/new',
+      'mailto:team@payglue.io',
+      'https://github.com/PayGlue/FeedbackOS/security/advisories/new',
     ])
     expect(valuesOf(body, 'Policy')).toEqual([
-      'https://github.com/QuackbackIO/quackback/blob/main/SECURITY.md',
+      'https://github.com/PayGlue/FeedbackOS/blob/payglue/SECURITY.md',
     ])
     expect(valuesOf(body, 'Preferred-Languages')).toEqual(['en'])
     expect(valuesOf(body, 'Expires')).toHaveLength(1)

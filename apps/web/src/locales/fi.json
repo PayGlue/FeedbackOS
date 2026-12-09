@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Työkohteen täytyy kuulua yhdistettyyn organisaatioon ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Tehtävän täytyy kuulua yhdistettyyn Jira-sivustoon ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Tehtävän täytyy kuulua yhdistettyyn repositorioon ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Tehtävän täytyy kuulua yhdistettyyn instanssiin ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Tehtävän täytyy kuulua yhdistettyyn projektiin ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Synkronointipyyntöä ei voitu suorittaa. Päivitä sivu ja yritä uudelleen.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Synkronoitava kohde ei ole käytettävissä",
   "admin.shell.errorNotice.code.syncNotPermitted": "Ei sallittu",

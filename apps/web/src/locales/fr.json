@@ -7720,6 +7720,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "L'élément de travail doit appartenir à l'organisation connectée ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Le ticket doit appartenir au site Jira connecté ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Le ticket doit appartenir au dépôt connecté ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Le ticket doit appartenir à l'instance connectée ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Le ticket doit appartenir au projet connecté ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Impossible de terminer cette demande de synchronisation. Actualisez la page et réessayez.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Élément de synchronisation indisponible",
   "admin.shell.errorNotice.code.syncNotPermitted": "Non autorisé",

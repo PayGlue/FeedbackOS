@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Ish elementi ulangan tashkilotga tegishli boʻlishi kerak ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Vazifa ulangan Jira saytiga tegishli boʻlishi kerak ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Vazifa ulangan repozitoriyga tegishli boʻlishi kerak ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Vazifa ulangan nusxaga tegishli boʻlishi kerak ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Vazifa ulangan loyihaga tegishli boʻlishi kerak ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Bu sinxronlash soʻrovini bajarib boʻlmadi. Sahifani yangilang va qayta urinib koʻring.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Sinxronlash elementi mavjud emas",
   "admin.shell.errorNotice.code.syncNotPermitted": "Ruxsat berilmagan",

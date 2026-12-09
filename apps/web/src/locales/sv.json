@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "Arbetsobjektet måste tillhöra den anslutna organisationen ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Issuen måste tillhöra den anslutna Jira-webbplatsen ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Issuen måste tillhöra det anslutna repot ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Issuen måste tillhöra den anslutna instansen ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Issuen måste tillhöra det anslutna projektet ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Det gick inte att slutföra synkroniseringsbegäran. Uppdatera sidan och försök igen.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Synkroniseringsobjektet är inte tillgängligt",
   "admin.shell.errorNotice.code.syncNotPermitted": "Inte tillåtet",

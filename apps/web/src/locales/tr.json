@@ -7725,6 +7725,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "İş öğesi bağlı kuruluşa ait olmalı ({organization})",
   "admin.shell.errorNotice.code.siteMismatch": "Kayıt bağlı Jira sitesine ait olmalı ({host})",
   "admin.shell.errorNotice.code.repoMismatch": "Kayıt bağlı depoya ait olmalı ({repository})",
+  "admin.shell.errorNotice.code.instanceMismatch": "Kayıt bağlı örneğe ait olmalı ({host})",
+  "admin.shell.errorNotice.code.projectMismatch": "Kayıt bağlı projeye ait olmalı ({project})",
   "admin.shell.errorNotice.code.syncRequestFailed": "Bu eşitleme isteği tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "Eşitleme öğesi kullanılamıyor",
   "admin.shell.errorNotice.code.syncNotPermitted": "İzin verilmiyor",

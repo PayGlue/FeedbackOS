@@ -5,9 +5,9 @@
  * own interface under those names).
  */
 
-/** Provider names, case and spelling as each provider writes its own. */
+/** Provider names, case and spelling as each provider writes its own. FeedbackOS: Parsec too. */
 export const PROVIDER_NAMES =
-  /(Asana|Azure DevOps|Azure AD|ClickUp|Discord|Freshdesk|GitHub|GitLab(\.com)?|HubSpot|Intercom|Jira|Linear|Make|Monday\.com|n8n|Notion|ntfy(\.sh)?|Salesforce|Segment|Shortcut|Slack|Microsoft Teams|Teams|Stripe|Trello|Zapier|Zendesk|Integromat)(?![A-Za-z])/g
+  /(Asana|Parsec|Azure DevOps|Azure AD|ClickUp|Discord|Freshdesk|GitHub|GitLab(\.com)?|HubSpot|Intercom|Jira|Linear|Make|Monday\.com|n8n|Notion|ntfy(\.sh)?|Salesforce|Segment|Shortcut|Slack|Microsoft Teams|Teams|Stripe|Trello|Zapier|Zendesk|Integromat)(?![A-Za-z])/g
 
 /**
  * The provider's own words that steps quote as the provider shows them, and

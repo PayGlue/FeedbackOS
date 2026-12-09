@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "作業項目は接続している組織（{organization}）のものである必要があります",
   "admin.shell.errorNotice.code.siteMismatch": "課題は接続しているJiraサイト（{host}）のものである必要があります",
   "admin.shell.errorNotice.code.repoMismatch": "課題は接続しているリポジトリ（{repository}）のものである必要があります",
+  "admin.shell.errorNotice.code.instanceMismatch": "課題は接続しているインスタンス（{host}）のものである必要があります",
+  "admin.shell.errorNotice.code.projectMismatch": "課題は接続しているプロジェクト（{project}）のものである必要があります",
   "admin.shell.errorNotice.code.syncRequestFailed": "この同期リクエストを完了できませんでした。再読み込みして、もう一度お試しください。",
   "admin.shell.errorNotice.code.syncItemUnavailable": "同期の項目を利用できません",
   "admin.shell.errorNotice.code.syncNotPermitted": "許可されていません",

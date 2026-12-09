@@ -7706,6 +7706,8 @@
   "admin.shell.errorNotice.code.orgMismatch": "آیتم کاری باید متعلق به سازمان متصل ({organization}) باشد",
   "admin.shell.errorNotice.code.siteMismatch": "ایشو باید متعلق به سایت Jira متصل ({host}) باشد",
   "admin.shell.errorNotice.code.repoMismatch": "ایشو باید متعلق به مخزن متصل ({repository}) باشد",
+  "admin.shell.errorNotice.code.instanceMismatch": "ایشو باید متعلق به نمونهٔ متصل ({host}) باشد",
+  "admin.shell.errorNotice.code.projectMismatch": "ایشو باید متعلق به پروژهٔ متصل ({project}) باشد",
   "admin.shell.errorNotice.code.syncRequestFailed": "تکمیل این درخواست همگام‌سازی ممکن نشد. صفحه را تازه کنید و دوباره امتحان کنید.",
   "admin.shell.errorNotice.code.syncItemUnavailable": "آیتم همگام‌سازی در دسترس نیست",
   "admin.shell.errorNotice.code.syncNotPermitted": "مجاز نیست",
