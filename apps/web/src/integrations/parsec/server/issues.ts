@@ -5,7 +5,7 @@
  */
 import type { IssueTrackerCapability, ParsedIssueRef } from '@/lib/server/integrations/types'
 import { issueError } from '@/lib/server/integrations/message-utils'
-import { ValidationError } from '@/lib/shared/errors'
+import { ValidationError, withRefusalValues } from '@/lib/shared/errors'
 import { logger } from '@/lib/server/logger'
 import {
   getParsecProjectSetup,
@@ -66,17 +66,23 @@ export const parsecIssues: IssueTrackerCapability = {
     if (urlMatch && typeof config.webUrl === 'string') {
       const host = new URL(config.webUrl).host.toLowerCase()
       if (urlMatch[1].toLowerCase() !== host)
-        throw new ValidationError(
-          'SITE_MISMATCH',
-          `Issue must belong to the connected instance (${host})`
+        throw withRefusalValues(
+          new ValidationError(
+            'INSTANCE_MISMATCH',
+            `Issue must belong to the connected instance (${host})`
+          ),
+          { host }
         )
     }
     // Issue numbers are only unique per project, and inbound sync is fenced to
     // the connected one, so a foreign key would link and then never update.
     if (projectKey && !key.startsWith(`${projectKey.toUpperCase()}-`))
-      throw new ValidationError(
-        'PROJECT_MISMATCH',
-        `Issue must belong to the connected project (${projectKey})`
+      throw withRefusalValues(
+        new ValidationError(
+          'PROJECT_MISMATCH',
+          `Issue must belong to the connected project (${projectKey})`
+        ),
+        { project: projectKey }
       )
 
     return { externalId: key, externalDisplayId: key, externalUrl: issueUrl(config, key) }

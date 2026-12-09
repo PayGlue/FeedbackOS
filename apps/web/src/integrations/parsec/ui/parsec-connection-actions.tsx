@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { saveParsecConnectionFn } from '@/integrations/parsec/server/functions'
 import { useDeleteIntegration } from '@/lib/client/mutations'
+import { errorText } from '@/lib/client/error-text'
 import { useQueryClient } from '@tanstack/react-query'
 
 interface ParsecConnectionActionsProps {
@@ -41,7 +42,7 @@ export function ParsecConnectionActions({
       setApiKey('')
       queryClient.invalidateQueries({ queryKey: ['admin', 'integrations'] })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to connect')
+      setError(errorText(err, 'Failed to connect'))
     } finally {
       setSaving(false)
     }
@@ -109,7 +110,7 @@ export function ParsecConnectionActions({
               <Button onClick={handleSaveToken} disabled={saving || !canSave}>
                 {saving ? (
                   <>
-                    <ArrowPathIcon className="mr-2 h-4 w-4 animate-spin" />
+                    <ArrowPathIcon className="me-2 h-4 w-4 animate-spin" />
                     Saving...
                   </>
                 ) : (
@@ -131,7 +132,7 @@ export function ParsecConnectionActions({
           >
             {disconnecting ? (
               <>
-                <ArrowPathIcon className="mr-2 h-4 w-4 animate-spin" />
+                <ArrowPathIcon className="me-2 h-4 w-4 animate-spin" />
                 Disconnecting...
               </>
             ) : (

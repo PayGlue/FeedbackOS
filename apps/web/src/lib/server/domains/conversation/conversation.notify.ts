@@ -39,6 +39,7 @@ import {
 } from '@/lib/server/domains/channel-accounts/sender-resolver'
 import { randomUUID } from 'node:crypto'
 import { agentReplyDisplayName, assembleOutboundThreading } from '@quackback/email'
+import { recipientEmailLocale } from '@/lib/server/email/email-locale'
 import { withEmailIdempotencyKey } from '@quackback/email/idempotency'
 import type { EmailAttachment } from '@quackback/email'
 import { getChannelDescriptor } from '@/lib/shared/channels'
@@ -269,6 +270,12 @@ export async function notifyVisitorMessage(opts: {
   // for each message, and assignment mails the assignee.
   if (!opts.isFirstMessage) return
   try {
+    // The workspace turned the team's new message email off: nothing to work
+    // out. The send checks the switch again, for a change made meanwhile.
+    const { isEmailPurposeOn } =
+      await import('@/lib/server/domains/settings/settings.email-switches')
+    if (!(await isEmailPurposeOn('support.new_message'))) return
+
     // A test thread alerts only the teammate who owns its test customer.
     const testOwner = await testOwnerOf(opts.conversation.visitorPrincipalId)
 
@@ -367,9 +374,11 @@ export async function notifyVisitorMessage(opts: {
           const to = contactRecipientFrom({ accountEmail: t.email, contactEmail: t.contactEmail })
           return to ? [{ ...t, to }] : []
         })
-        .map((t) =>
+        .map(async (t) =>
           mailContact(sendConversationMessageEmail, t.to, {
+            i18n: await recipientEmailLocale({ principalId: t.principalId }),
             direction: 'visitor_message',
+            purpose: 'support.new_message',
             senderName: opts.authorName,
             messagePreview: body,
             bodyHtml: resolvedBody.bodyHtml,
@@ -478,6 +487,8 @@ export async function sendVisitorConversationEmail(opts: {
   visitorPrincipalId: PrincipalId
   recipient: string
   direction: 'agent_reply' | 'agent_started'
+  /** See AgentMessageDeliveryCtx.offlineCopy. */
+  offlineCopy?: boolean
   senderName: string
   /** `senderName` is the support team's, not a person's: the From and the
    *  copy speak as the team, with no "X from" in front. */
@@ -521,8 +532,10 @@ export async function sendVisitorConversationEmail(opts: {
   // every channel: a widget or messenger reply that reaches the customer's inbox
   // is still a person answering them, and an unnamed address reads as a robot.
   const resolved = await resolveConversationSender(opts.conversationId)
+  // The visitor's language; the reply itself stays as the agent wrote it.
+  const i18n = await recipientEmailLocale({ principalId: opts.visitorPrincipalId })
   const asAgent = (sendsAs: string) =>
-    opts.senderIsTeam ? sendsAs : agentReplyDisplayName(opts.senderName, sendsAs)
+    opts.senderIsTeam ? sendsAs : agentReplyDisplayName(opts.senderName, sendsAs, i18n)
   const from = senderFrom(resolved, opts.ctx.workspaceName, asAgent)
   const { sendConversationMessageEmail } = await import('@quackback/email')
   const resolvedBody = await resolvedMessageBody(opts.content, opts.contentJson, opts.attachments)
@@ -534,7 +547,12 @@ export async function sendVisitorConversationEmail(opts: {
     sendWithRetry(opts.conversationId, () =>
       sendConversationMessageEmail({
         to: opts.recipient,
+        i18n,
         direction: opts.direction,
+        // The message itself, unless the caller marks it a cover for a customer
+        // who left the chat. On a channel they write from (email) it never is.
+        purpose:
+          opts.offlineCopy && !correspondence ? 'support.offline_reply' : 'support.team_reply',
         senderName: opts.senderName,
         senderIsTeam: opts.senderIsTeam,
         // The truncated preview backs the subject/preheader; the full body is
@@ -558,6 +576,15 @@ export async function sendVisitorConversationEmail(opts: {
       })
     )
   )
+  if (result?.reason === 'workspace_off') {
+    // The workspace turned this email off: nothing went out, so there is no
+    // id to record. The reply stays in the conversation.
+    log.info(
+      { conversation_id: opts.conversationId, direction: opts.direction },
+      'conversation email off for this workspace'
+    )
+    return
+  }
   if (result && result.sent === false) {
     log.warn(
       { conversation_id: opts.conversationId, direction: opts.direction, reason: result.reason },
@@ -696,6 +723,8 @@ export async function notifyAgentReply(opts: {
         workspaceName: ctx.workspaceName,
         logoUrl: ctx.logoUrl,
         direction: 'agent_reply',
+        // On the customer's ticket this is their only copy of the reply.
+        offlineCopy: !ticketId,
         attachments: opts.attachments,
       })
     }

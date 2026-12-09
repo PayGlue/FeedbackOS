@@ -40,10 +40,11 @@ import {
   sendStatusChangeEmail,
   sendStatusIncidentPublishedEmail,
   sendStatusMaintenanceScheduledEmail,
-  sendTicketEventEmail,
+  sendTicketEventEmail as sendTicketEventEmailTo,
   sendVerifyAddressEmail,
   type TicketEmailKind,
 } from '../index'
+import { emailPurposeFor } from '../purposes'
 import {
   emailLanguageIsGerman,
   germanLongDate,
@@ -51,6 +52,18 @@ import {
   translateEmail,
 } from '../translate-de'
 import { sealedTo, sendingAs } from './brands'
+
+/** The ticket emails here all go to the customer who opened the ticket, or to the team for team-only kinds. */
+type TicketArgs = Omit<Parameters<typeof sendTicketEventEmailTo>[0], 'purpose'>
+const sendTicketEventEmail = (args: TicketArgs) =>
+  sendTicketEventEmailTo({
+    ...args,
+    purpose: emailPurposeFor({
+      emailType: 'TicketEventEmail',
+      kind: args.kind,
+      audience: args.kind === 'reply' || args.kind === 'status_resolved' ? 'customers' : undefined,
+    }),
+  } as Parameters<typeof sendTicketEventEmailTo>[0])
 
 const ENV_KEYS = [
   'EMAIL_SMTP_HOST',
@@ -126,6 +139,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'visitor@example.com',
       direction: 'agent_reply',
+      purpose: 'support.team_reply',
       senderName: 'Alex',
       messagePreview: USER.message,
       bodyHtml: `<p>${USER.message}</p>`,
@@ -140,6 +154,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'visitor@example.com',
       direction: 'agent_reply',
+      purpose: 'support.offline_reply',
       senderName: 'Alex',
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -151,6 +166,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'visitor@example.com',
       direction: 'agent_started',
+      purpose: 'support.team_reply',
       senderName: 'Alex',
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -316,6 +332,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'agent@example.com',
       direction: 'visitor_message',
+      purpose: 'support.new_message',
       senderName: USER.name,
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -398,7 +415,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       fromPlanName: 'Pro',
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
-      rows: [{ label: 'Seats', used: 5, cap: 3, effect: 'Extra seats pause' }],
+      rows: [{ key: 'maxTeamSeats', used: 5, cap: 3 }],
       pausingFeatures: [],
       limitsUrl: URL,
       planUrl: URL,
@@ -492,6 +509,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'agent@example.com',
       direction: 'visitor_message',
+      purpose: 'support.new_message',
       senderName: USER.name,
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -621,10 +639,10 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
       rows: [
-        { label: 'Seats', used: 5, cap: 3, effect: 'Extra seats pause' },
-        { label: 'Boards', used: 4, cap: 2, effect: 'Extra boards pause' },
+        { key: 'maxTeamSeats', used: 5, cap: 3 },
+        { key: 'maxBoards', used: 4, cap: 2 },
       ],
-      pausingFeatures: ['Custom domain', 'SSO'],
+      pausingFeatures: ['customDomain', 'sso'],
       limitsUrl: URL,
       planUrl: URL,
     }),
@@ -635,7 +653,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
       rows: [],
-      pausingFeatures: ['Custom domain'],
+      pausingFeatures: ['customDomain'],
       limitsUrl: null,
       planUrl: URL,
     }),
@@ -647,8 +665,8 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       planName: 'Free',
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
-      rows: [{ label: 'Seats', used: 5, cap: 3, effect: 'Extra seats are paused' }],
-      pausingFeatures: ['Custom domain', 'SSO'],
+      rows: [{ key: 'maxTeamSeats', used: 5, cap: 3 }],
+      pausingFeatures: ['customDomain', 'sso'],
       limitsUrl: URL,
       planUrl: URL,
     }),
@@ -845,6 +863,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
         sendConversationMessageEmail({
           to: 'visitor@example.com',
           direction: 'agent_reply',
+          purpose: 'support.team_reply',
           senderName: 'Alex',
           // One line, no HTML: it is also the hidden preview and the body.
           messagePreview: 'Reset your password',
@@ -868,6 +887,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
       sendConversationMessageEmail({
         to: 'agent@example.com',
         direction: 'visitor_message',
+        purpose: 'support.new_message',
         senderName: USER.name,
         messagePreview: 'My subscription is now paused.',
         ctaUrl: URL,
@@ -973,7 +993,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
 
     const portal = await capture(MAILS.portalInvite)
     expect(portal.subject).toBe('Du bist zu Acme eingeladen')
-    expect(portal.html).toContain('Du bist zum Portal von <strong>Acme</strong> eingeladen.')
+    expect(portal.html).toContain('Nimm die Einladung an, um dich im Portal von Acme anzumelden.')
 
     const signIn = await capture(MAILS.newSignIn)
     expect(signIn.text).toContain(
@@ -990,7 +1010,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
     const plan = await capture(MAILS.planLimits)
     expect(plan.text).toContain('KLÄRE 1 PUNKT BIS DI., 1. DEZ.')
     expect(plan.text).toContain('Kläre 1 Punkt bis 1. Dez. oder behalte mit einem Upgrade alles.')
-    expect(plan.text).toContain('Seats: 5 von 3.')
+    expect(plan.text).toContain('Team seats: 5 von 3.')
 
     const domain = await capture(MAILS.domainAttention)
     expect(domain.text).toContain(

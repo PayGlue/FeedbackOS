@@ -38,6 +38,9 @@ import {
   getConversationAssignedEmailTargets,
   getModerationDecisionTargets,
 } from '../targets'
+import { dropSwitchedOffEmail } from '../email-switch-filter'
+import { getMonitorAlertTargets } from '../monitor-alert-targets'
+import { isMonitorAlertEvent } from '@/lib/shared/status-monitor-alert'
 import type { SinkResolver } from './registry'
 import type { DomainEvent } from '../envelope'
 import type { EventData } from '../types'
@@ -46,10 +49,12 @@ import type { HookTarget } from '../hook-types'
 
 const SUBSCRIBER_SET = new Set<string>(SUBSCRIBER_EVENT_TYPES)
 const MENTION_SET = new Set<string>(MENTION_EVENT_TYPES)
-/** Status publish events that drive the status-subscription fan-out. */
+/** Status events that drive the status-subscription fan-out: the two
+ *  publishes, and an update posted with "Notify subscribers". */
 const STATUS_NOTIFY_SET = new Set<string>([
   'status.incident_created',
   'status.maintenance_scheduled',
+  'status.incident_updated',
 ])
 
 /**
@@ -107,7 +112,8 @@ export const notificationResolver: SinkResolver = {
       MENTION_SET.has(type) ||
       STATUS_NOTIFY_SET.has(type) ||
       type in BELL_BUILDERS ||
-      type in EMAIL_BUILDERS
+      type in EMAIL_BUILDERS ||
+      isMonitorAlertEvent(type)
     )
   },
   async resolve(event: DomainEvent): Promise<HookTarget[]> {
@@ -122,6 +128,7 @@ export const notificationResolver: SinkResolver = {
       SUBSCRIBER_SET.has(event.type) ||
       MENTION_SET.has(event.type) ||
       STATUS_NOTIFY_SET.has(event.type) ||
+      isMonitorAlertEvent(event.type) ||
       Boolean(emailBuilder)
 
     if (needsContext) {
@@ -143,6 +150,10 @@ export const notificationResolver: SinkResolver = {
       if (emailBuilder) {
         out.push(...(await emailBuilder(legacy, context)))
       }
+      // A monitor's Down and Up alerts: the bell, and the Down alert email.
+      if (isMonitorAlertEvent(event.type)) {
+        out.push(...(await getMonitorAlertTargets(legacy, context)))
+      }
     }
 
     // Support-inbox bell (at most one target). `await` normalizes the one
@@ -153,6 +164,7 @@ export const notificationResolver: SinkResolver = {
       if (t) out.push(t)
     }
 
-    return out
+    // An email the workspace turned off is not queued at all; the bells stay.
+    return dropSwitchedOffEmail(event.type, out)
   },
 }

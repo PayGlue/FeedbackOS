@@ -1,6 +1,10 @@
-import { Heading, Hr, Link, Text } from '@react-email/components'
+import { Heading, Hr, Text } from '@react-email/components'
 import { EmailLayout } from './email-layout'
-import { colors, eyebrow, typography } from './shared-styles'
+import { BrandEyebrow, BrandLink } from './brand'
+import { colors, typography } from './shared-styles'
+import { ENGLISH_EMAIL, type EmailLocale } from '../i18n'
+import { CONVERSATION_MESSAGES as M } from '../conversation-copy'
+import { WorkspaceFooterText } from './footer-text'
 
 /**
  * Correspondence for the email channel: the agent's words are the body.
@@ -21,7 +25,6 @@ export interface ConversationReplyEmailProps {
   teamName?: string
   /** Conversation subject, shown as the heading (without a leading "Re:"). */
   heading?: string
-  logoUrl?: string
   /** Portal or widget deep link; omitted when the visitor has no web surface. */
   viewUrl?: string
   quotedPrevious?: {
@@ -29,6 +32,9 @@ export interface ConversationReplyEmailProps {
     name: string
     text: string
   }
+  /** Workspace logo; absent = the branding the send point provides. */
+  logoUrl?: string
+  i18n?: EmailLocale
 }
 
 const body: React.CSSProperties = {
@@ -69,10 +75,10 @@ const quote: React.CSSProperties = {
   margin: '0',
 }
 
-function formatQuoteDate(value: Date | string): string {
+function formatQuoteDate(value: Date | string, lang: string): string {
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString(lang === 'en' ? 'en-US' : lang, { month: 'short', day: 'numeric' })
 }
 
 function quoteExcerpt(text: string): string {
@@ -92,17 +98,21 @@ export function ConversationReplyEmail({
   agentName,
   teamName,
   heading,
-  logoUrl,
   viewUrl,
   quotedPrevious,
+  logoUrl,
+  i18n = ENGLISH_EMAIL,
 }: ConversationReplyEmailProps) {
+  const { t } = i18n
   const preview = messagePreview.slice(0, 140)
-  const quoteDate = quotedPrevious ? formatQuoteDate(quotedPrevious.date) : ''
+  const quoteDate = quotedPrevious ? formatQuoteDate(quotedPrevious.date, i18n.lang) : ''
   const title = headingText(heading)
+  // A signature that already is the team says it once.
+  const secondLine = teamName && teamName !== agentName ? teamName : null
 
   return (
-    <EmailLayout preview={preview} logoUrl={logoUrl} logoAlt={teamName ?? ''}>
-      {teamName ? <Text style={eyebrow}>{teamName} support</Text> : null}
+    <EmailLayout preview={preview} logoUrl={logoUrl} logoAlt={teamName || undefined} i18n={i18n}>
+      {teamName ? <BrandEyebrow>{teamName} support</BrandEyebrow> : null}
       {title ? <Heading style={typography.h1}>{title}</Heading> : null}
 
       {bodyHtml ? (
@@ -116,33 +126,37 @@ export function ConversationReplyEmail({
 
       <Text style={signature}>
         {agentName}
-        {teamName && teamName !== agentName ? (
+        {secondLine ? (
           <>
             <br />
-            {teamName}
+            {secondLine}
           </>
         ) : null}
       </Text>
 
       <Hr style={rule} />
 
+      <WorkspaceFooterText
+        style={{ ...footer, marginTop: '0', marginBottom: '12px', textAlign: 'start' }}
+      />
+
       <Text style={footer}>
-        Reply to this email to continue the conversation
+        {t(M.continueByReply)}
         {viewUrl ? (
           <>
             {' · '}
-            <Link href={viewUrl} style={footerLink}>
-              View it online
-            </Link>
+            <BrandLink href={viewUrl} style={footerLink}>
+              {t(M.viewOnline)}
+            </BrandLink>
           </>
         ) : null}
       </Text>
 
       {quotedPrevious ? (
         <Text style={quote}>
-          On {quoteDate}
-          {quoteDate ? ', ' : ''}
-          {quotedPrevious.name} wrote:
+          {quoteDate
+            ? t(M.quoteWithDate, { date: quoteDate, name: quotedPrevious.name })
+            : t(M.quote, { name: quotedPrevious.name })}
           <br />
           {quoteExcerpt(quotedPrevious.text)}
         </Text>

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, notFound, Outlet } from '@tanstack/react-router'
 import { getPublicCategoryBySlugFn } from '@/lib/server/functions/help-center'
 import { resolveHelpCenterRedirectFn } from '@/lib/server/functions/help-center-redirect-rules'
-import { hcCollectionPath } from '@/lib/shared/help-center-url'
+import { hcCollectionPath, hcLocationHref } from '@/lib/shared/help-center-url'
 import type { HelpCenterConfig } from '@/lib/shared/types/settings'
 
 /**
@@ -24,7 +24,9 @@ export const Route = createFileRoute('/_portal/hc/categories/$categorySlug')({
       throw notFound()
     }
     throw redirect({
-      href: hcCollectionPath({ locale, urlId: category.urlId, slug: category.slug }),
+      href: hcLocationHref(
+        hcCollectionPath({ locale, urlId: category.urlId, slug: category.slug })
+      ),
       statusCode: 301,
     })
   },

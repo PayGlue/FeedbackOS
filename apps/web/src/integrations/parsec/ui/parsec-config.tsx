@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { useUpdateIntegration } from '@/lib/client/mutations'
+import { errorText } from '@/lib/client/error-text'
 import { fetchExternalStatusesFn } from '@/lib/server/functions/external-statuses'
 import type { ExternalStatus } from '@/components/admin/settings/integrations/status-sync-config'
 import { StatusSyncConfig } from '@/components/admin/settings/integrations/status-sync-config'
@@ -274,7 +275,7 @@ export function ParsecConfig({ integrationId, initialConfig, enabled }: ParsecCo
 
       {updateMutation.isError && (
         <div className="text-sm text-destructive">
-          {updateMutation.error?.message || 'Failed to save changes'}
+          {errorText(updateMutation.error, 'Failed to save changes')}
         </div>
       )}
 

@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 /**
- * The incident editor around publishing and posting: what it says about the
+ * The incident page's editor around publishing and posting: what it says about the
  * publish email, which lifecycle moves it offers, and how a sidebar edit made
  * just before posting lands relative to the post.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { IntlProvider } from 'react-intl'
 
 const INCIDENT_ID = 'status_incident_01h455vb4pex5vsknk084sn02q'
@@ -49,42 +50,75 @@ let detail: ReturnType<typeof incident>
 const choices = { groups: [], ungrouped: [{ id: API, name: 'API' }] }
 const mockUpdate = vi.fn()
 const mockPost = vi.fn()
+const mockDelete = vi.fn()
+const mockToastError = vi.fn()
 
+let wide = true
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useQuery: (opts: { queryKey: string[] }) => {
     if (opts.queryKey.includes('choices')) return { data: choices, isLoading: false }
     if (opts.queryKey.includes('templates')) return { data: [] }
+    if (opts.queryKey.includes('report') || opts.queryKey.includes('links'))
+      return { data: undefined }
     return { data: detail, isLoading: false, isError: false, isFetching: false, refetch: vi.fn() }
   },
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }))
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => vi.fn(),
+  useHydrated: () => true,
+  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+}))
+vi.mock('@/lib/client/queries/status-links', () => ({
+  statusLinkQueries: { incident: (id: string) => ({ queryKey: ['links', id] }) },
+  statusLinkKeys: { incident: (id: string) => ['links', id] },
+}))
+// Wide enough for the details column, where these tests edit them.
+vi.mock('@/lib/client/hooks/use-media-query', () => ({ useMediaQuery: () => wide }))
+vi.mock('../incidents/linked-conversations', () => ({ LinkedConversations: () => null }))
+let access = { canPublish: true, canManage: true }
+vi.mock('../status-access', () => ({
+  useStatusAccess: () => access,
+  StatusNoAccess: () => <p>No access</p>,
+}))
 vi.mock('@/lib/client/queries/status', () => ({
   statusIncidentQueries: { detail: (id: string) => ({ queryKey: ['status', 'detail', id] }) },
   statusComponentQueries: { choices: () => ({ queryKey: ['status', 'components', 'choices'] }) },
   statusTemplateQueries: { list: () => ({ queryKey: ['status', 'templates'] }) },
+  statusDowntimeQueries: { report: (id: string) => ({ queryKey: ['status', 'report', id] }) },
   statusKeys: { components: () => ['status', 'components'] },
+}))
+vi.mock('@/lib/client/error-notice', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/client/error-notice')>()),
+  toastError: (...args: unknown[]) => mockToastError(...args),
 }))
 vi.mock('@/lib/client/mutations/status', () => ({
   useUpdateStatusIncident: () => ({ mutateAsync: mockUpdate, isPending: false }),
   usePostStatusIncidentUpdate: () => ({ mutateAsync: mockPost, isPending: false }),
+  useDeleteStatusIncident: () => ({ mutate: mockDelete, isPending: false }),
 }))
 
-import { StatusIncidentModal } from '../status-incident-editor'
+import { IncidentReport } from '../incidents/incident-report'
+import { IncidentPage } from '../incidents/incident-page'
 
 function renderEditor() {
   return render(
     <IntlProvider locale="en" defaultLocale="en" onError={() => {}}>
-      <StatusIncidentModal incidentId={INCIDENT_ID} />
+      <IncidentReport incidentId={INCIDENT_ID} />
     </IntlProvider>
   )
 }
 
 beforeEach(() => {
+  access = { canPublish: true, canManage: true }
+  wide = true
   detail = incident()
   mockUpdate.mockReset()
   mockPost.mockReset()
+  mockDelete.mockReset()
+  mockToastError.mockReset()
 })
 afterEach(() => {
   cleanup()
@@ -109,6 +143,81 @@ describe('incident editor, the publish email', () => {
   })
 })
 
+describe('incident editor, notifying subscribers of an update', () => {
+  const notify = () => screen.getByRole('checkbox', { name: 'Notify subscribers' })
+  function postAs(stage: string, label: string) {
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(stage) }))
+    fireEvent.change(screen.getByPlaceholderText(/What's the latest\?/), {
+      target: { value: 'Latest news.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: label }))
+  }
+  const sentNotify = () =>
+    (mockPost.mock.calls[0][0] as { notifySubscribers?: boolean }).notifySubscribers
+
+  // A Base UI checkbox clicks its hidden input, and happy-dom's <label> then
+  // clicks the checkbox again (a browser skips label activation for a click on
+  // interactive content inside the label), so the box toggles until the stack
+  // overflows and lands on either state. The box is clicked with its label's
+  // activation switched off.
+  function clickInLabel(box: HTMLElement) {
+    const label = box.closest('label')!
+    const plain = Object.getPrototypeOf(Object.getPrototypeOf(label)) as HTMLElement
+    label.dispatchEvent = plain.dispatchEvent.bind(label)
+    fireEvent.click(box)
+  }
+
+  beforeEach(() => mockPost.mockResolvedValue(detail))
+
+  it('starts off for an update that does not resolve, and sends that', async () => {
+    renderEditor()
+    expect(notify()).not.toBeChecked()
+    await act(async () => postAs('Identified', 'Post update & mark as Identified'))
+    expect(sentNotify()).toBe(false)
+  })
+
+  it('starts on for the update that resolves, and sends that', async () => {
+    renderEditor()
+    fireEvent.click(screen.getByRole('radio', { name: /Resolved/ }))
+    expect(notify()).toBeChecked()
+    await act(async () => postAs('Resolved', 'Post update & resolve'))
+    expect(sentNotify()).toBe(true)
+  })
+
+  it('sends the choice the poster makes', async () => {
+    renderEditor()
+    fireEvent.click(screen.getByRole('radio', { name: /Resolved/ }))
+    clickInLabel(notify())
+    expect(notify()).not.toBeChecked()
+    await act(async () => postAs('Resolved', 'Post update & resolve'))
+    expect(sentNotify()).toBe(false)
+  })
+
+  it('starts off on resolve for an incident published without the email', () => {
+    detail = incident({ notifySubscribers: false, notifiedSubscriberCount: null })
+    renderEditor()
+    fireEvent.click(screen.getByRole('radio', { name: /Resolved/ }))
+    expect(notify()).not.toBeChecked()
+  })
+
+  it('marks the updates subscribers were emailed in the timeline', () => {
+    detail = incident({
+      updates: [
+        ...incident().updates,
+        {
+          id: 'status_incident_update_2',
+          status: 'resolved',
+          body: 'Fixed.',
+          notifiedAt: '2026-10-10T09:00:00.000Z',
+          createdAt: '2026-10-10T09:00:00.000Z',
+        },
+      ],
+    })
+    renderEditor()
+    expect(screen.getAllByText('Emailed subscribers')).toHaveLength(1)
+  })
+})
+
 describe('incident editor, a logged past incident', () => {
   it('offers no reopen: only the resolved stage can be posted to', () => {
     detail = incident({
@@ -127,6 +236,8 @@ describe('incident editor, a logged past incident', () => {
     }
     expect(stage('Resolved')).toBeEnabled()
     expect(screen.queryByText(/reopen/)).toBeNull()
+    // A logged past incident never emails, so there is nothing to choose.
+    expect(screen.queryByRole('checkbox', { name: 'Notify subscribers' })).toBeNull()
   })
 
   it('still offers a reopen on a resolved incident that was live', () => {
@@ -306,5 +417,115 @@ describe('incident editor, posting with a sidebar edit still pending', () => {
     } finally {
       process.env.TZ = tz
     }
+  })
+})
+
+describe('incident page, updated on the page', () => {
+  it('has the update box on the page, and no Add update or Comments tab', () => {
+    renderEditor()
+    expect(screen.getByPlaceholderText(/What's the latest\?/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Post update & mark as Identified' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Add update' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Comments' })).toBeNull()
+  })
+
+  it('lists the updates newest first', () => {
+    detail = incident({
+      updates: [
+        ...incident().updates,
+        {
+          id: 'status_incident_update_2',
+          status: 'identified',
+          body: 'Found it.',
+          notifiedAt: null,
+          createdAt: '2026-10-10T08:30:00.000Z',
+        },
+      ],
+    })
+    renderEditor()
+    const bodies = [...document.querySelectorAll('[data-timeline="public"]')].map((li) =>
+      li.textContent?.includes('Found it.') ? 'identified' : 'investigating'
+    )
+    expect(bodies).toEqual(['identified', 'investigating'])
+  })
+
+  it('says in one line that a backfilled incident was never emailed', () => {
+    detail = incident({
+      status: 'resolved',
+      resolvedAt: '2026-10-10T09:00:00.000Z',
+      backfilled: true,
+      notifiedAt: null,
+      notifySubscribers: false,
+      notifiedSubscriberCount: null,
+    })
+    renderEditor()
+    expect(
+      screen.getByText('Backfilled incident: subscribers were never emailed.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('Backfilled · no emails sent')).toBeInTheDocument()
+  })
+})
+
+describe('incident page, without the right to publish', () => {
+  it('offers no update box and no Delete, only the no-access state', () => {
+    access = { canPublish: false, canManage: true }
+    render(
+      <IntlProvider locale="en" defaultLocale="en" onError={() => {}}>
+        <IncidentPage incidentId={INCIDENT_ID} />
+      </IntlProvider>
+    )
+    expect(screen.getByText('No access')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText(/What's the latest\?/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull()
+    expect(screen.queryByText('Delete')).toBeNull()
+  })
+
+  it('offers both to someone who can publish', () => {
+    render(
+      <IntlProvider locale="en" defaultLocale="en" onError={() => {}}>
+        <IncidentPage incidentId={INCIDENT_ID} />
+      </IntlProvider>
+    )
+    expect(screen.queryByText('No access')).toBeNull()
+    expect(screen.getByPlaceholderText(/What's the latest\?/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Actions' })).toBeInTheDocument()
+  })
+})
+
+describe('incident page, the details in one place', () => {
+  const titles = () => screen.queryAllByDisplayValue('Elevated errors')
+
+  it('shows them in the column when there is room, with no Details button', () => {
+    renderEditor()
+    expect(titles()).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Details' })).toBeNull()
+  })
+
+  it('below that, mounts them only in the sheet the Details button opens', () => {
+    wide = false
+    renderEditor()
+    expect(titles()).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+    expect(titles()).toHaveLength(1)
+  })
+})
+
+describe('incident page, a delete that fails', () => {
+  it('says so and leaves the page as it was', async () => {
+    const failure = new Error('nope')
+    mockDelete.mockImplementation((_id: string, opts: { onError: (e: Error) => void }) =>
+      opts.onError(failure)
+    )
+    renderEditor()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Actions' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+    expect(mockDelete).toHaveBeenCalledWith(INCIDENT_ID, expect.anything())
+    expect(mockToastError).toHaveBeenCalledWith(failure, 'Something went wrong. Try again.')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(screen.getByPlaceholderText(/What's the latest\?/)).toBeInTheDocument()
   })
 })

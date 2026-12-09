@@ -1,6 +1,8 @@
-import { Button, Heading, Section, Text } from '@react-email/components'
-import { EmailLayout, NotificationFooter } from './email-layout'
-import { typography, button, colors } from './shared-styles'
+import { Heading, Section, Text } from '@react-email/components'
+import { EmailLayout, NotificationFooter, TransactionalFooter } from './email-layout'
+import { BrandButton } from './brand'
+import type { EmailLocale } from '../i18n'
+import { typography, colors } from './shared-styles'
 
 export interface ConversationAssignedEmailProps {
   /** True when the conversation was assigned to the recipient, false when to their team. */
@@ -14,6 +16,8 @@ export interface ConversationAssignedEmailProps {
   workspaceName: string
   preferencesUrl?: string
   logoUrl?: string
+  /** The reader's locale: sets the mail's language and direction (the words stay English). */
+  i18n?: EmailLocale
 }
 
 export function conversationAssignedHeadline(assignedToYou: boolean): string {
@@ -37,6 +41,7 @@ export function ConversationAssignedEmail({
   workspaceName,
   preferencesUrl,
   logoUrl,
+  i18n,
 }: ConversationAssignedEmailProps) {
   const headline = conversationAssignedHeadline(assignedToYou)
   const who = customerName ? ` with ${customerName}` : ''
@@ -46,7 +51,7 @@ export function ConversationAssignedEmail({
   const quote = preview.trim()
 
   return (
-    <EmailLayout preview={headline} logoUrl={logoUrl} logoAlt={workspaceName}>
+    <EmailLayout preview={headline} logoUrl={logoUrl} logoAlt={workspaceName} i18n={i18n}>
       <Heading style={typography.h1}>{headline}</Heading>
       <Text style={typography.text}>{lead}</Text>
 
@@ -65,21 +70,19 @@ export function ConversationAssignedEmail({
       )}
 
       <Section style={{ textAlign: 'center', marginTop: '32px', marginBottom: '32px' }}>
-        <Button style={button.primary} href={conversationUrl}>
-          Open conversation
-        </Button>
+        <BrandButton href={conversationUrl}>Open conversation</BrandButton>
       </Section>
 
       {preferencesUrl ? (
         <NotificationFooter
-          reason={`You received this email because a conversation was assigned in ${workspaceName}.`}
+          reason={`You're receiving this because a conversation was assigned in ${workspaceName}.`}
           unsubscribeUrl={preferencesUrl}
           unsubscribeLabel="Manage notification preferences"
         />
       ) : (
-        <Text style={typography.footer}>
-          You received this email because a conversation was assigned in {workspaceName}.
-        </Text>
+        <TransactionalFooter>
+          You're receiving this because a conversation was assigned in {workspaceName}.
+        </TransactionalFooter>
       )}
     </EmailLayout>
   )

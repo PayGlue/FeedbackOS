@@ -1,6 +1,8 @@
-import { Button, Heading, Section, Text } from '@react-email/components'
-import { EmailLayout, NotificationFooter } from './email-layout'
-import { typography, button, colors } from './shared-styles'
+import { Heading, Section, Text } from '@react-email/components'
+import { EmailLayout, NotificationFooter, TransactionalFooter } from './email-layout'
+import { BrandButton } from './brand'
+import type { EmailLocale } from '../i18n'
+import { typography, colors } from './shared-styles'
 
 export interface NewFeedbackEmailProps {
   title: string
@@ -15,6 +17,8 @@ export interface NewFeedbackEmailProps {
   workspaceName: string
   preferencesUrl?: string
   logoUrl?: string
+  /** The reader's locale: sets the mail's language and direction (the words stay English). */
+  i18n?: EmailLocale
 }
 
 /**
@@ -33,6 +37,7 @@ export function NewFeedbackEmail({
   workspaceName,
   preferencesUrl,
   logoUrl,
+  i18n,
 }: NewFeedbackEmailProps) {
   const heading = held ? 'New feedback waiting for approval' : 'New feedback'
   const paragraphs = preview
@@ -41,7 +46,7 @@ export function NewFeedbackEmail({
     .filter(Boolean)
 
   return (
-    <EmailLayout preview={heading} logoUrl={logoUrl} logoAlt={workspaceName}>
+    <EmailLayout preview={heading} logoUrl={logoUrl} logoAlt={workspaceName} i18n={i18n}>
       <Heading style={typography.h1}>{heading}</Heading>
       <Text style={typography.text}>
         {authorName || 'Someone'} posted on {boardName}.
@@ -68,17 +73,19 @@ export function NewFeedbackEmail({
       </Section>
 
       <Section style={{ textAlign: 'center', marginTop: '24px', marginBottom: '24px' }}>
-        <Button href={url} style={button.primary}>
-          {held ? 'Review post' : 'View post'}
-        </Button>
+        <BrandButton href={url}>{held ? 'Review post' : 'View post'}</BrandButton>
       </Section>
 
-      {preferencesUrl && (
+      {preferencesUrl ? (
         <NotificationFooter
-          reason={`You received this email because you are on the ${workspaceName} team.`}
+          reason={`You're receiving this because you are on the ${workspaceName} team.`}
           unsubscribeUrl={preferencesUrl}
           unsubscribeLabel="Manage notification preferences"
         />
+      ) : (
+        <TransactionalFooter>
+          You're receiving this because you are on the {workspaceName} team.
+        </TransactionalFooter>
       )}
     </EmailLayout>
   )

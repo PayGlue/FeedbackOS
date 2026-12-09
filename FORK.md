@@ -113,6 +113,12 @@ and logos "FeedbackOS" and "PayGlue" are not part of the AGPL licensing.
   both have silently broken forks before (URLs, path aliases, i18n keys).
 - After an upstream merge, check every file this fork added or deleted against
   the new tree. Upstream can bring a deleted file back under a new path.
+- Regenerate the generated files after an upstream merge: the policy docs
+  (`MATRIX.md`, `GRAPH.md` with `vitest -u`, `MODULE-STATE.md`) and the email
+  hash baseline, which differs for the fork's email look
+  (`REGEN_EMAIL_HASHES=1 bunx vitest run packages/email/src/__tests__/email-footer-base-hashes.fork.test.ts`).
+- Upstream rewording of English email text breaks the German phrase table in
+  `translate-de.ts`; `translate-de.test.ts` lists every sentence left in English.
 - The `Upstream reference check` workflow fails a pull request that adds new
   references to Quackback's infrastructure; `upstream-sync/*` branches are
   exempt and reviewed by hand.

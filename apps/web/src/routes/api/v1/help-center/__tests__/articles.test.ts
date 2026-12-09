@@ -7,6 +7,12 @@ import type { KbArticleFeedbackId, KbArticleId, KbCategoryId, PrincipalId } from
 
 // --- Mocks ---
 
+vi.mock('@/lib/server/domains/help-center/help-center-translation-api', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/lib/server/domains/help-center/help-center-translation-api')
+  >()),
+  listArticleTranslationSummaries: async () => [],
+}))
 vi.mock('@/lib/server/domains/api/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/server/domains/api/auth')>()),
   withApiKeyAuth: vi.fn(),
@@ -107,6 +113,8 @@ const mockArticle: HelpCenterArticleWithCategory = {
   id: 'article_1' as KbArticleId,
   categoryId: 'kb_category_1' as KbCategoryId,
   slug: 'how-to-start',
+  locale: 'en',
+  textRevision: 1,
   title: 'How to Get Started',
   description: null,
   position: null,
@@ -379,7 +387,12 @@ describe('PATCH /api/v1/help-center/articles/:id', () => {
     expect(response.status).toBe(200)
     const json = await response.json()
     expect(json.data.title).toBe('Updated Title')
-    expect(updateArticle).toHaveBeenCalledWith('article_1', { title: 'Updated Title' }, undefined)
+    expect(updateArticle).toHaveBeenCalledWith(
+      'article_1',
+      { title: 'Updated Title' },
+      undefined,
+      'principal_1'
+    )
   })
 
   it('reassigns author when authorId is provided', async () => {
@@ -403,7 +416,7 @@ describe('PATCH /api/v1/help-center/articles/:id', () => {
     })
 
     expect(response.status).toBe(200)
-    expect(updateArticle).toHaveBeenCalledWith('article_1', {}, 'principal_2')
+    expect(updateArticle).toHaveBeenCalledWith('article_1', {}, 'principal_2', 'principal_1')
   })
 
   it('returns 400 when authorId format is invalid', async () => {
