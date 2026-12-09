@@ -35,6 +35,8 @@ export interface NotificationTypeMeta {
 }
 
 const EMAIL_ONLY: readonly NotificationChannel[] = ['email']
+/** Types that only ring the bell: nothing sends an email for them. */
+const IN_APP_ONLY: readonly NotificationChannel[] = ['inApp']
 
 /** Whether a type is ever delivered on `channel`. */
 export function deliversOn(meta: NotificationTypeMeta, channel: NotificationChannel): boolean {
@@ -84,6 +86,7 @@ export const NOTIFICATION_CATALOG: readonly NotificationTypeMeta[] = [
     description: 'A post is assigned to you',
     group: 'feedback',
     surfaces: ['admin'],
+    channels: IN_APP_ONLY,
   },
   {
     type: 'post_submitted',
@@ -120,6 +123,7 @@ export const NOTIFICATION_CATALOG: readonly NotificationTypeMeta[] = [
     description: 'The AI assistant hands a conversation to the human inbox',
     group: 'support',
     surfaces: ['admin'],
+    channels: IN_APP_ONLY,
   },
   {
     type: 'ticket_status_changed',
@@ -148,6 +152,7 @@ export const NOTIFICATION_CATALOG: readonly NotificationTypeMeta[] = [
     description: 'A ticket you follow gets an internal note',
     group: 'support',
     surfaces: ['admin'],
+    channels: IN_APP_ONLY,
   },
   {
     type: 'ticket_external_status_changed',
@@ -155,6 +160,7 @@ export const NOTIFICATION_CATALOG: readonly NotificationTypeMeta[] = [
     description: 'A tracker issue linked to a ticket you follow changes status',
     group: 'support',
     surfaces: ['admin'],
+    channels: IN_APP_ONLY,
   },
   {
     type: 'ticket_created',
@@ -186,6 +192,7 @@ export const NOTIFICATION_CATALOG: readonly NotificationTypeMeta[] = [
     description: 'A sending domain is verified and ready to send',
     group: 'support',
     surfaces: ['admin'],
+    channels: IN_APP_ONLY,
   },
   {
     type: 'sending_domain_needs_attention',
@@ -215,6 +222,13 @@ export const NOTIFICATION_CATALOG: readonly NotificationTypeMeta[] = [
     description: 'A status incident or maintenance window is posted',
     group: 'changelog',
     surfaces: ['admin', 'portal'],
+  },
+  {
+    type: 'status_monitor_alert',
+    label: 'Monitor alerts',
+    description: 'A monitor you get alerts for goes down, comes back up, or its incident is posted',
+    group: 'changelog',
+    surfaces: ['admin'],
   },
 ]
 

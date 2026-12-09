@@ -24,6 +24,7 @@
  * | `deleting` — teardown in flight | 410, "isn't available" page | none |
  * | `invalid` — a record exists but fails the contract | 503, alert | none |
  * | `refused` — the database is not the one the record named | 503, alert | one query |
+ * | `refused[app_below_floor]` — right database, this build too old for it | 503 + `Retry-After`, error | one query |
  * | `refused[schema_below_floor]` — right database, schema too old for this build | 503 + `Retry-After`, warn | one query |
  * | `refused[schema_floor_misconfigured]` — this process's own MIN_SCHEMA_VERSION is unresolvable | 503, alert | none |
  * | `refused[secret_key_canary_*]` — right database, wrong key | 503, alert naming the KEY, not the database | one query |
@@ -35,6 +36,7 @@
  */
 import { logger } from '@/lib/server/logger'
 import {
+  APP_FLOOR_REFUSAL_CODE,
   SCHEMA_FLOOR_MISCONFIGURED_CODE,
   SCHEMA_FLOOR_REFUSAL_CODE,
 } from '@/lib/server/fleet/schema-floor'
@@ -45,6 +47,7 @@ import { isIdentityFailureCode, isKeyCustodyFailureCode } from './fingerprint'
 import { acquireScopeForHost } from './resolver'
 import { requestWorkspaceHost } from './saas-edge-host'
 import { runWithWorkspaceScope } from './workspace-context'
+import { PROBER_API_PATHS } from '@/lib/server/domains/status/prober/prober-api-paths'
 
 /**
  * Suspension reasons a visitor reads as "gone", not "paused".
@@ -93,6 +96,10 @@ const FLEET_PATHS = [
   '/api/health/live',
   '/api/health/ready',
   '/api/internal/job-wake',
+  // A prober in another place calls these for every workspace it checks
+  // (`domains/status/prober/prober-api.ts`); each request opens the scope of
+  // the workspace it names, never the host's.
+  ...PROBER_API_PATHS,
 ]
 
 export { requestWorkspaceHost } from './saas-edge-host'
@@ -220,6 +227,22 @@ export async function resolveWorkspaceAndContinue<T>({
           'This workspace is being updated. It will be available again shortly.',
           // A rollout is measured in minutes per workspace; a client that retries
           // sooner than this is adding load to a database that is migrating.
+          { 'retry-after': '30' }
+        )
+      }
+      if (code === APP_FLOOR_REFUSAL_CODE) {
+        // The right database, and a healthy one: a newer build has removed
+        // schema this build still reads. Waiting does not fix this replica, a
+        // roll forward does, and a retry is likely to land on a newer one.
+        // Error, not warn: an upgrade removes schema only once it believes no
+        // older build is serving, so this firing means that belief was wrong.
+        log.error(
+          { workspaceKey, code, detail },
+          'this build is older than this workspace database allows; roll this replica forward'
+        )
+        return refusal(
+          503,
+          'This workspace is being updated. It will be available again shortly.',
           { 'retry-after': '30' }
         )
       }

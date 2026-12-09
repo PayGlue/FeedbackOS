@@ -273,6 +273,12 @@ export interface AssistantToolContext {
    */
   knowledge: AssistantKnowledgeSnapshot
   /**
+   * Whether the workspace lets the customer-facing Agent hand off to a
+   * teammate (`agents.agent.handoff`). False keeps `handoff_to_human` out of
+   * the turn entirely. Read once per turn, never mid-turn.
+   */
+  handoffEnabled: boolean
+  /**
    * The per-attempt mutable ledger: sources surfaced, calls/outcomes recorded,
    * and orchestration decisions (handoff/inability/proposals) emitted this
    * attempt. Reset as a whole between attempts by the runtime
@@ -355,6 +361,7 @@ export function makeAssistantToolContext(init: {
   customerPrincipalId?: PrincipalId | null
   sourceTypes?: RetrievedItem['sourceType'][]
   knowledge?: AssistantKnowledgeSnapshot
+  handoffEnabled?: boolean
   involvementId?: AssistantInvolvementId | null
   latestCustomerMessageId?: string | null
   simulate?: boolean
@@ -386,6 +393,8 @@ export function makeAssistantToolContext(init: {
       sources: new Set<AssistantCitationType>(['article']),
       status: false,
     },
+    // On unless the turn says otherwise, matching the setting's default.
+    handoffEnabled: init.handoffEnabled ?? true,
     ledger: makeAssistantToolLedger(),
     simulate: init.simulate ?? (init.conversationId === null && !init.workspaceThreadKey),
     writeToolPolicy: init.writeToolPolicy,
@@ -562,7 +571,9 @@ async function executeSearchKnowledge(
   if (ctx.ledger.searchCalls > SEARCH_BUDGET_PER_TURN) {
     return {
       results: [],
-      note: 'Search limit reached for this turn. Answer the customer now using only the results already retrieved; if none were relevant, say you do not know and offer to connect a human.',
+      note: ctx.handoffEnabled
+        ? 'Search limit reached for this turn. Answer the customer now using only the results already retrieved; if none were relevant, say you do not know and offer to connect a human.'
+        : 'Search limit reached for this turn. Answer the customer now using only the results already retrieved; if none were relevant, say you do not know.',
     }
   }
   // Audience-scoped from day one: the citation set can never exceed what the
@@ -1201,7 +1212,10 @@ async function captureFeedback(
     const { createPost } = await import('@/lib/server/domains/posts/post.service')
     const post = await createPost(
       { boardId: args.boardId, title: args.title, content: args.content },
-      { principalId: ctx.actor.principalId, actor: ctx.actor }
+      { principalId: ctx.actor.principalId, actor: ctx.actor },
+      // The text may quote a link to an uploaded file; it is dropped rather
+      // than refusing the capture.
+      { unusableFiles: 'strip' }
     )
     return { created: true, postId: post.id }
   }
@@ -1216,6 +1230,8 @@ async function captureFeedback(
   if (!isTypeId(args.boardId, 'board')) {
     return { created: false, note: 'Unknown or invalid board id.' }
   }
+  // No files: a customer can steer the agent, and may know a file's id from
+  // their own upload. Files go onto a post only from a teammate's dialog.
   const result = await createPostFromConversation(
     {
       conversationId,
@@ -1410,8 +1426,10 @@ const SPECS: readonly AssistantToolSpec[] = [
     execute: executeHandoffToHuman,
     summarize: (args) => `Handoff to a human: ${args.reason}`,
     // The customer-facing widget is the public-audience turn with a real
-    // conversation. Never expose an operational handoff in sandbox/copilot.
-    availableWhen: (ctx) => ctx.audience === 'public' && ctx.conversationId !== null,
+    // conversation. Never expose an operational handoff in sandbox/copilot,
+    // nor when the workspace turned the Agent's handoff off.
+    availableWhen: (ctx) =>
+      ctx.handoffEnabled && ctx.audience === 'public' && ctx.conversationId !== null,
   }),
   defineToolSpec({
     label: 'Report inability',

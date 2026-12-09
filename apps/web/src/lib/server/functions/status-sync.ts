@@ -92,6 +92,7 @@ export const enableStatusSyncFn = createServerFn({ method: 'POST' })
     const config = credentials.config
 
     let externalWebhookId: string | undefined
+    let secretFromProvider = false
 
     const accessToken = credentials.accessToken
 
@@ -112,7 +113,10 @@ export const enableStatusSyncFn = createServerFn({ method: 'POST' })
           secret,
         })
         externalWebhookId = result.externalWebhookId
-        secret = result.webhookSecret ?? secret
+        if (result.webhookSecret) {
+          secret = result.webhookSecret
+          secretFromProvider = true
+        }
       } catch (error) {
         log.error(
           { err: error, integration_type: data.integrationType },
@@ -136,7 +140,7 @@ export const enableStatusSyncFn = createServerFn({ method: 'POST' })
           throw new ConflictError(
             'STATUS_SYNC_WEBHOOK_EXISTS',
             'A status-sync webhook is already registered with this provider for this workspace. ' +
-              'Turn status sync off, then on again to replace it — or remove the existing webhook in the provider first.',
+              'Turn status sync off, then on again to replace it, or remove the existing webhook in the provider first.',
             error
           )
         }
@@ -144,7 +148,14 @@ export const enableStatusSyncFn = createServerFn({ method: 'POST' })
       }
     }
 
-    await storeWebhookConfig(integrationId, secret, externalWebhookId)
+    // The registered callback URL is kept for providers whose signature covers it.
+    await storeWebhookConfig(
+      integrationId,
+      secret,
+      externalWebhookId,
+      registration === 'manual' ? undefined : callbackUrl,
+      secretFromProvider
+    )
 
     return {
       success: true,

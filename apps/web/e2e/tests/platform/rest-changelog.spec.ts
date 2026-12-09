@@ -46,14 +46,18 @@ test.describe.configure({ timeout: 60_000 })
 
 // FeedbackOS: entries carry their labels (categories) as well.
 const ENTRY_KEYS = [
+  'announceOnLauncher',
   'categories',
   'content',
   'createdAt',
   'displayDate',
+  'fellBack',
   'id',
+  'language',
   'linkedPosts',
   'publishedAt',
   'title',
+  'translations',
   'updatedAt',
 ]
 

@@ -1,19 +1,65 @@
-import {
-  Body,
-  Container,
-  Head,
-  Html,
-  Img,
-  Preview,
-  Section,
-  Text,
-  Link,
-  Row,
-  Column,
-} from '@react-email/components'
-import { layout, branding, typography, utils, DEFAULT_LOGO_URL } from './shared-styles'
+import { Body, Column, Container, Html, Img, Preview, Row, Section, Text } from '@react-email/components'
+import { EmailHead } from './email-head'
+import { layout, branding, typography, utils, colors, DEFAULT_LOGO_URL } from './shared-styles'
 import { useEmailShowPoweredBy } from '../powered-by'
+import { useEmailBranding, type EmailBranding } from '../branding'
+import { WorkspaceFooterText } from './footer-text'
+import { ENGLISH_EMAIL, defineEmailMessages, type EmailLocale } from '../i18n'
+import { BrandLink } from './brand'
 import { ReplyMarkerLine } from './reply-marker-line'
+
+/** Many mail clients do not show SVG images, so an SVG logo is never sent. */
+function isSvgUrl(url: string): boolean {
+  return /\.svgz?$/i.test(url.split(/[?#]/)[0])
+}
+
+type HeaderMark =
+  { kind: 'wordmark'; src: string } | { kind: 'logo'; src: string } | { kind: 'name'; name: string }
+
+/**
+ * What the email header shows: the portal wordmark, else the square logo,
+ * else (when a brand is set, or the logo uploaded is one no client shows or
+ * too pale to read on the white card) the workspace name as text, else the
+ * default logo.
+ */
+function headerMarkOf(logoUrl: string | undefined, brand: EmailBranding): HeaderMark {
+  const { wordmarkUrl, palette, workspaceName } = brand
+  const pale = brand.paleLogoUrls ?? []
+  const shows = (url: string) => !isSvgUrl(url) && !pale.includes(url)
+  if (wordmarkUrl && shows(wordmarkUrl)) return { kind: 'wordmark', src: wordmarkUrl }
+  const square = logoUrl ?? brand.logoUrl ?? null
+  if (square && shows(square)) return { kind: 'logo', src: square }
+  const uploadedButHidden = !!square || !!wordmarkUrl
+  if (workspaceName && (palette || uploadedButHidden)) return { kind: 'name', name: workspaceName }
+  return { kind: 'logo', src: DEFAULT_LOGO_URL }
+}
+
+const M = defineEmailMessages({
+  poweredBy: { id: 'email.layout.poweredBy', defaultMessage: 'Powered by Quackback' },
+  reasonAuthor: {
+    id: 'email.layout.reasonAuthor',
+    defaultMessage: "You're receiving this because you submitted this feedback.",
+  },
+  reasonFollower: {
+    id: 'email.layout.reasonFollower',
+    defaultMessage: "You're receiving this because you follow this post.",
+  },
+  unsubscribePost: {
+    id: 'email.layout.unsubscribePost',
+    defaultMessage: 'Unsubscribe from this post',
+  },
+  preferences: {
+    id: 'email.layout.preferences',
+    defaultMessage: 'Manage notification preferences',
+  },
+  linkFallback: {
+    id: 'email.layout.linkFallback',
+    defaultMessage: 'Or copy and paste this link into your browser:',
+  },
+})
+
+/** The shared footer words, for templates that build their own. */
+export const LAYOUT_MESSAGES = M
 
 interface EmailLayoutProps {
   preview: string
@@ -30,6 +76,8 @@ interface EmailLayoutProps {
   lang?: string
   /** Text direction of the copy; `rtl` lays the email out right to left. */
   dir?: 'ltr' | 'rtl'
+  /** The email's locale: its language and direction, and the footer's words. */
+  i18n?: EmailLocale
 }
 
 /**
@@ -41,18 +89,25 @@ interface EmailLayoutProps {
 export function EmailLayout({
   preview,
   logoUrl,
-  logoAlt = process.env.EMAIL_APP_NAME || 'Quackback',
+  logoAlt: logoAltProp,
   children,
   footer,
   showPoweredBy: showPoweredByOverride,
-  lang,
-  dir,
+  lang: langProp,
+  dir: dirProp,
+  i18n,
 }: EmailLayoutProps) {
+  const lang = langProp ?? i18n?.lang
+  const dir = dirProp ?? i18n?.dir
   const fromContext = useEmailShowPoweredBy()
   const showPoweredBy = showPoweredByOverride ?? fromContext
+  const brand = useEmailBranding()
+  // FeedbackOS: EMAIL_APP_NAME names the instance where no workspace name is known.
+  const logoAlt = logoAltProp ?? brand.workspaceName ?? (process.env.EMAIL_APP_NAME || 'Quackback')
+  const mark = headerMarkOf(logoUrl, brand)
   return (
     <Html lang={lang ?? 'en'} dir={dir ?? 'ltr'}>
-      <Head />
+      <EmailHead />
       <Preview>{preview}</Preview>
       <Body style={layout.main}>
         {/* Wrapper Section provides background color for clients that strip <body> styles */}
@@ -62,22 +117,35 @@ export function EmailLayout({
             <ReplyMarkerLine />
             {/* Logo and name above the card */}
             <Section style={branding.logoContainer}>
-              <Row>
-                <Column style={{ width: `${branding.logo.width}px`, verticalAlign: 'middle' }}>
-                  <Img
-                    src={logoUrl ?? DEFAULT_LOGO_URL}
-                    alt={logoAlt}
-                    width={branding.logo.width}
-                    height={branding.logo.height}
-                    style={branding.logo}
-                  />
-                </Column>
-                <Column style={{ verticalAlign: 'middle' }}>
-                  <Text style={branding.appName}>
-                    <Wordmark name={logoAlt} />
-                  </Text>
-                </Column>
-              </Row>
+              {mark.kind === 'wordmark' ? (
+                // The portal's horizontal header logo: fixed height, natural width.
+                <Img
+                  src={mark.src}
+                  alt={logoAlt}
+                  height={branding.wordmark.height}
+                  style={branding.wordmark.style}
+                />
+              ) : mark.kind === 'name' ? (
+                <Text style={branding.workspaceName}>{mark.name}</Text>
+              ) : (
+                // FeedbackOS: the square logo with the name beside it, like the PayGlue mails.
+                <Row>
+                  <Column style={{ width: `${branding.logo.width}px`, verticalAlign: 'middle' }}>
+                    <Img
+                      src={mark.src}
+                      alt={logoAlt}
+                      width={branding.logo.width}
+                      height={branding.logo.height}
+                      style={branding.logo}
+                    />
+                  </Column>
+                  <Column style={{ verticalAlign: 'middle' }}>
+                    <Text style={branding.appName}>
+                      <Wordmark name={logoAlt} />
+                    </Text>
+                  </Column>
+                </Row>
+              )}
             </Section>
 
             <Section style={layout.card}>
@@ -87,9 +155,9 @@ export function EmailLayout({
               {footer}
               {showPoweredBy ? (
                 <Text style={typography.footer}>
-                  <Link href="https://quackback.io" style={{ ...utils.link, fontSize: '13px' }}>
-                    Powered by Quackback
-                  </Link>
+                  <BrandLink href="https://quackback.io" style={{ ...utils.link, fontSize: '13px' }}>
+                    {(i18n ?? ENGLISH_EMAIL).t(M.poweredBy)}
+                  </BrandLink>
                 </Text>
               ) : null}
             </Section>
@@ -114,43 +182,54 @@ function Wordmark({ name }: { name: string }) {
 
 /** Standard footer for transactional emails (sign-in, password reset, welcome, invitation) */
 export function TransactionalFooter({ children }: { children: React.ReactNode }) {
-  return <Text style={typography.footer}>{children}</Text>
+  return (
+    <>
+      <WorkspaceFooterText />
+      <Text style={typography.footer}>{children}</Text>
+    </>
+  )
 }
 
 /** Why a post's status or comment email reached this reader: they wrote the post, or follow it. */
-export function feedbackFooterReason(isPostAuthor: boolean): string {
-  return isPostAuthor
-    ? 'You received this email because you submitted this feedback.'
-    : 'You received this email because you follow this post.'
+export function feedbackFooterReason(
+  isPostAuthor: boolean,
+  i18n: EmailLocale = ENGLISH_EMAIL
+): string {
+  return i18n.t(isPostAuthor ? M.reasonAuthor : M.reasonFollower)
 }
 
 /** Standard footer for notification emails with unsubscribe link */
 export function NotificationFooter({
   reason,
   unsubscribeUrl,
-  unsubscribeLabel = 'Unsubscribe from this post',
+  unsubscribeLabel,
   preferencesUrl,
+  i18n = ENGLISH_EMAIL,
 }: {
   reason: string
   unsubscribeUrl: string
   unsubscribeLabel?: string
   preferencesUrl?: string
+  i18n?: EmailLocale
 }) {
   return (
-    <Text style={typography.footer}>
-      {reason}
-      <br />
-      <Link href={unsubscribeUrl} style={{ ...utils.link, fontSize: '13px' }}>
-        {unsubscribeLabel}
-      </Link>
-      {preferencesUrl ? (
-        <>
-          {' · '}
-          <Link href={preferencesUrl} style={{ ...utils.link, fontSize: '13px' }}>
-            Manage notification preferences
-          </Link>
-        </>
-      ) : null}
-    </Text>
+    <>
+      <WorkspaceFooterText />
+      <Text style={typography.footer}>
+        {reason}
+        <br />
+        <BrandLink href={unsubscribeUrl} style={{ ...utils.link, fontSize: '13px' }}>
+          {unsubscribeLabel ?? i18n.t(M.unsubscribePost)}
+        </BrandLink>
+        {preferencesUrl ? (
+          <>
+            {' · '}
+            <BrandLink href={preferencesUrl} style={{ ...utils.link, fontSize: '13px' }}>
+              {i18n.t(M.preferences)}
+            </BrandLink>
+          </>
+        ) : null}
+      </Text>
+    </>
   )
 }
