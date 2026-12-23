@@ -20,6 +20,9 @@ env:
   DATABASE_URL: postgresql://postgres:password@localhost:5432/quackback_test
   BETTER_AUTH_SECRET: test-secret-for-ci-only-must-be-at-least-32-characters
   BASE_URL: http://localhost:3000
+  # The fork trails upstream releases, so the admin update notice would show in
+  # every test run and change the pages under test.
+  DISABLE_UPDATE_CHECK: 'true'
 
 jobs:
   check:
