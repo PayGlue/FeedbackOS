@@ -1,4 +1,15 @@
 {
   "_comment": "Reviewed exceptions for `bun audit` (see scripts/audit-check.ts). Each entry suppresses one advisory, keyed by its GHSA id, until `expires` (YYYY-MM-DD, UTC). CI fails on any high/critical production advisory that is not listed here with an unexpired entry, and on any listed entry that has expired while its advisory is still present. Keep this list as short as possible and prefer upgrading or overriding the dependency over adding an exception.",
-  "advisories": []
+  "advisories": [
+    {
+      "ghsa": "GHSA-42h4-gpjh-8xhf",
+      "reason": "No fixed 3.x release: the fix is in 4.1, which is ESM only and cannot replace the 3.2.2 copy that htmlparser2 8 requires through html-to-text in @react-email/render. That path only converts our own rendered mail HTML to plain text and never calls getFeed. The 4.x copy under sanitize-html is updated.",
+      "expires": "2027-03-31"
+    },
+    {
+      "ghsa": "GHSA-67qx-9g9r-35qr",
+      "reason": "No fixed 3.x release: the fix is in 4.1, which is ESM only and cannot replace the 3.2.2 copy that htmlparser2 8 requires through html-to-text in @react-email/render. That path only converts our own rendered mail HTML to plain text and never calls getFeed. The 4.x copy under sanitize-html is updated.",
+      "expires": "2027-03-31"
+    }
+  ]
 }
