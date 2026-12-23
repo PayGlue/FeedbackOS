@@ -12,6 +12,8 @@ export interface ParsecProject {
   ref: string
   key: string
   name: string
+  /** URL slug of the workspace, the first segment of a web address. Can change on rename. */
+  workspaceSlug?: string
 }
 
 export interface ParsecColumn {
@@ -34,6 +36,7 @@ export interface ParsecAssignee {
 }
 
 export interface ParsecProjectSetup {
+  project?: { workspaceSlug?: string }
   columns: ParsecColumn[]
   issueTypes: ParsecIssueType[]
   assignees: ParsecAssignee[]

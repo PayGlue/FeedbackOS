@@ -36,6 +36,25 @@ describe('parsecIssues.parseRef', () => {
     expect(parseRef(url, config)?.externalId).toBe('PROJ-42')
   })
 
+  it('reads an address with a workspace and keeps its workspace in the URL', () => {
+    const url = 'https://tracker.example.com/my-workspace/acme/issue/PROJ-42'
+    expect(parseRef(url, config)).toEqual({
+      externalId: 'PROJ-42',
+      externalDisplayId: 'PROJ-42',
+      externalUrl: url,
+    })
+  })
+
+  it('reads a short link', () => {
+    expect(parseRef('https://tracker.example.com/PROJ-42', config)?.externalId).toBe('PROJ-42')
+  })
+
+  it('builds the URL with the configured workspace', () => {
+    expect(parseRef('PROJ-42', { ...config, workspaceSlug: 'my-workspace' })?.externalUrl).toBe(
+      'https://tracker.example.com/my-workspace/acme/issue/PROJ-42'
+    )
+  })
+
   it('returns null for something that is no reference', () => {
     expect(parseRef('not an issue', config)).toBeNull()
   })
@@ -96,6 +115,18 @@ describe('parsecIssues.create', () => {
       typeId: 7,
     })
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('puts the workspace the project reports into the URL', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        Response.json({ ...setup, project: { workspaceSlug: 'my-workspace' } })
+      )
+      .mockResolvedValueOnce(Response.json({ id: 9, identifier: 'PROJ-43' }, { status: 201 }))
+
+    const ref = await create({ auth, title: 'Broken', bodyMarkdown: '' })
+
+    expect(ref.externalUrl).toBe('https://tracker.example.com/my-workspace/acme/issue/PROJ-43')
   })
 
   it('applies the configured type and priority', async () => {

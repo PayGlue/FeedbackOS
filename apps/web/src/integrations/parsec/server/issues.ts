@@ -17,15 +17,30 @@ const log = logger.child({ component: 'parsec' })
 
 const PRIORITIES = ['urgent', 'high', 'medium', 'low']
 
+// Accepts /<workspace>/<team>/issue/<KEY-n>, the older /<team>/issue/<KEY-n>
+// and the short link /<KEY-n>.
 const ISSUE_URL_RE =
-  /^https?:\/\/([^/\s]+)\/[^/\s]+\/issue\/([A-Za-z][A-Za-z0-9]*-\d+)\/?(?:[?#].*)?$/
+  /^https?:\/\/([^/\s]+)\/(?:(?:([a-z][a-z0-9-]*)\/)?[^/\s]+\/issue\/)?([A-Za-z][A-Za-z0-9]*-\d+)\/?(?:[?#].*)?$/
+const WORKSPACE_SLUG_RE = /^[a-z][a-z0-9-]*$/
 const KEY_RE = /^([A-Za-z][A-Za-z0-9]*-\d+)$/
 const NUMBER_RE = /^#?(\d+)$/
 
-function issueUrl(config: Record<string, unknown>, identifier: string): string | null {
+/**
+ * Without a workspace slug this builds the older /<team>/issue/<KEY-n> form,
+ * which Parsec still redirects.
+ */
+function issueUrl(
+  config: Record<string, unknown>,
+  identifier: string,
+  workspaceSlug?: unknown
+): string | null {
   const { webUrl, projectRef } = config
   if (typeof webUrl !== 'string' || !webUrl || typeof projectRef !== 'string') return null
-  return `${webUrl}/${projectRef.split('.')[0]}/issue/${identifier}`
+  const slug = [workspaceSlug, config.workspaceSlug].find(
+    (s): s is string => typeof s === 'string' && WORKSPACE_SLUG_RE.test(s)
+  )
+  const team = projectRef.split('.')[0]
+  return `${webUrl}/${slug ? `${slug}/` : ''}${team}/issue/${identifier}`
 }
 
 /**
@@ -57,7 +72,7 @@ export const parsecIssues: IssueTrackerCapability = {
     // The connection pins one project, so a bare number can only mean an issue in it.
     const number = projectKey ? NUMBER_RE.exec(trimmed)?.[1] : undefined
     const key = (
-      urlMatch?.[2] ??
+      urlMatch?.[3] ??
       KEY_RE.exec(trimmed)?.[1] ??
       (number ? `${projectKey}-${number}` : undefined)
     )?.toUpperCase()
@@ -85,7 +100,11 @@ export const parsecIssues: IssueTrackerCapability = {
         { project: projectKey }
       )
 
-    return { externalId: key, externalDisplayId: key, externalUrl: issueUrl(config, key) }
+    return {
+      externalId: key,
+      externalDisplayId: key,
+      externalUrl: issueUrl(config, key, urlMatch?.[2]),
+    }
   },
 
   async create({ auth, title, bodyMarkdown }): Promise<ParsedIssueRef> {
@@ -94,7 +113,7 @@ export const parsecIssues: IssueTrackerCapability = {
       throw issueError('No Parsec project configured', { retryable: false })
 
     const client = { apiUrl: auth.apiUrl, accessToken: auth.accessToken }
-    const { columns, issueTypes } = await getParsecProjectSetup(client, projectRef)
+    const { columns, issueTypes, project } = await getParsecProjectSetup(client, projectRef)
     const column = [...columns]
       .sort((a, b) => a.position - b.position)
       .find((c) => c.stateType === 'backlog' || c.stateType === 'unstarted')
@@ -128,7 +147,7 @@ export const parsecIssues: IssueTrackerCapability = {
     return {
       externalId: issue.identifier,
       externalDisplayId: issue.identifier,
-      externalUrl: issueUrl(auth, issue.identifier),
+      externalUrl: issueUrl(auth, issue.identifier, project?.workspaceSlug),
     }
   },
 }
