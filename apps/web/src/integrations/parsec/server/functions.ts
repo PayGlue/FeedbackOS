@@ -9,6 +9,8 @@ export interface ParsecProjectOption {
   id: string
   ref: string
   name: string
+  /** Empty when the instance does not report one. */
+  workspaceSlug: string
 }
 
 export interface ParsecIssueOptions {
@@ -66,7 +68,12 @@ export const fetchParsecProjectsFn = createServerFn({ method: 'GET' }).handler(
 
     const { accessToken, config } = await getIntegrationAuth(integration.id)
     const projects = await listParsecProjects({ apiUrl: config.apiUrl, accessToken })
-    return projects.map((p) => ({ id: String(p.id), ref: p.ref, name: p.name }))
+    return projects.map((p) => ({
+      id: String(p.id),
+      ref: p.ref,
+      name: p.name,
+      workspaceSlug: p.workspaceSlug ?? '',
+    }))
   }
 )
 
