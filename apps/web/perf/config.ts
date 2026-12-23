@@ -84,6 +84,9 @@ export async function startBenchServer(
       // The settings copy a process keeps for a few seconds would make a count
       // depend on timing; held for the whole run, counts measure a warm process.
       QUACKBACK_SETTINGS_CACHE_MS: String(60 * 60 * 1000),
+      // An update notice for a newer upstream release would change the admin
+      // pages' size from one day to the next.
+      DISABLE_UPDATE_CHECK: 'true',
       ...env,
     },
     stdout: onLine ? 'pipe' : 'ignore',
