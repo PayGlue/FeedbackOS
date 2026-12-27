@@ -42,6 +42,7 @@ import {
 import { scheduleDispatch, cancelScheduledDispatch } from '@/lib/server/events/scheduler'
 import { setEntryCategories, getCategoriesForEntries } from './changelog-category.service'
 import { embedChangelogEntryOnPublish } from './changelog-embedding.service'
+import { queueChangelogDrafts } from './changelog-upkeep'
 import { logger } from '@/lib/server/logger'
 import { nextTextRevision } from '@/lib/server/translation/text-revision'
 import { getMainLanguage } from '@/lib/server/domains/settings/settings.service'
@@ -255,7 +256,9 @@ export async function updateChangelog(
       updateData.contentJson = contentJson
       updateData.content = projectContentJsonToMarkdown(
         contentJson,
-        (input.content ?? existing.content).trim()
+        // Blank when the edit sent no markdown: the previous version's is not this document's.
+        (input.content ?? '').trim(),
+        existing.content
       )
     }
 
@@ -363,7 +366,7 @@ export async function updateChangelog(
     }
   }
 
-  // Re-embed on a content/title edit (Quinn Phase 4). The publish-transition
+  // Re-embed on a content/title edit. The publish-transition
   // paths above already re-embed via `notifyChangelogPublished`; this covers an
   // edit to an ALREADY-published entry whose `publishState` didn't change (that
   // helper isn't called then). The embed service no-ops for drafts/scheduled
@@ -373,6 +376,13 @@ export async function updateChangelog(
   if (contentChanged && input.publishState === undefined) {
     void embedChangelogEntryOnPublish(id)
   }
+  // New text, or going live (again: `notifyChangelogPublished` covers only the
+  // first time). Any other save only tries again the drafts that failed.
+  const wasLive = existing.publishedAt !== null && existing.publishedAt <= new Date()
+  const newText =
+    (updateData.title ?? existing.title) !== existing.title ||
+    (updateData.content ?? existing.content) !== existing.content
+  void queueChangelogDrafts(id, { onlyFailed: wasLive && !newText })
 
   return getChangelogById(id)
 }
@@ -559,13 +569,14 @@ export async function notifyChangelogPublished(
 
   if (!claimed) return false
 
-  // Embed the just-published entry for Quinn grounding (Quinn Phase 4).
+  // Embed the just-published entry for Quackback AI grounding.
   // Fire-and-forget + best-effort (the service swallows its own errors), off
   // the exact publish moment: this helper is the single funnel every publish
   // path (create, update-to-published, scheduled job, reconciler) reaches, so
   // one call here covers them all. Independent of `notify` — the entry is now
   // public knowledge whether or not subscribers were emailed.
   void embedChangelogEntryOnPublish(id)
+  void queueChangelogDrafts(id)
 
   if (!notify) return true
 

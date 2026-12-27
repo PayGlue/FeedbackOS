@@ -101,6 +101,7 @@ export const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
     'Chat',
     '{name} (Team)',
     '(optional)',
+    'optional',
     'Optional',
     'Optional: {items}',
     'Admin',
@@ -203,6 +204,9 @@ export const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
     'Filipino',
   ],
   fr: [
+    'Destination',
+    'page',
+    'pages',
     // Settings > Ticket types: a field shown to customers, and a type's ticket count.
     'Visible',
     '{count, plural, one {# ticket} other {# tickets}}',
@@ -412,6 +416,7 @@ export const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
   ar: ['help@yourcompany.com', 'Realm', 'support@yourcompany.com'],
   ru: ['help', 'Realm', 'Heartbeat'],
   'pt-br': [
+    'item',
     // Settings > Ticket types: a type's ticket count.
     '{count, plural, one {# ticket} other {# tickets}}',
     // Settings > Moderation: posts holding links.
@@ -496,6 +501,8 @@ export const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
   'zh-cn': ['help', 'help@yourcompany.com', 'support@yourcompany.com', 'Webhook URL', 'Ping URL'],
   'zh-tw': ['help', 'help@yourcompany.com', 'support@yourcompany.com', 'Webhook URL', 'Ping URL'],
   nl: [
+    // Settings > Languages: a glossary word.
+    'Term',
     // Settings > Ticket types: a type's ticket count.
     '{count, plural, one {# ticket} other {# tickets}}',
     // Settings > Moderation: posts holding links.
@@ -840,6 +847,7 @@ export const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
   // Changelog, Email, the sign-in provider fields. CLDR's Filipino names of
   // most languages are their English names too.
   fil: [
+    'card',
     '(system)',
     '(user)',
     '<b>Endpoint:</b> {url}',

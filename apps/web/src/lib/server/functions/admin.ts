@@ -302,6 +302,18 @@ export const forceSignOutUserFn = createServerFn({ method: 'POST' })
   })
 
 /**
+ * How many open conversations and tickets a teammate owns, for the Remove
+ * teammate dialog: once removed, they show as unassigned.
+ */
+export const fetchOpenWorkOwnedByFn = createServerFn({ method: 'GET' })
+  .validator(principalIdSchema)
+  .handler(async ({ data }) => {
+    await requireAuth({ permission: PERMISSIONS.MEMBER_MANAGE })
+    const { countOpenWorkOwnedBy } = await import('@/lib/server/domains/principals/open-work')
+    return { count: await countOpenWorkOwnedBy(data.principalId as PrincipalId) }
+  })
+
+/**
  * Remove a team member (converts to portal user, admin only)
  */
 export const removeTeamMemberFn = createServerFn({ method: 'POST' })
@@ -404,9 +416,14 @@ export const setLaunchTaskResolutionFn = createServerFn({ method: 'POST' })
  */
 export const fetchIntegrationsList = createServerFn({ method: 'GET' }).handler(async () => {
   log.debug('fetch integrations list')
-  await requireAuth({ permission: PERMISSIONS.INTEGRATION_VIEW })
+  const auth = await requireAuth({ permission: PERMISSIONS.INTEGRATION_VIEW })
+  const canManage = auth.permissions.includes(PERMISSIONS.INTEGRATION_MANAGE)
+  const { directorySummary } = await import('@/lib/server/integrations/directory')
 
-  const results = await db.query.integrations.findMany()
+  const results = await db.query.integrations.findMany({
+    columns: { id: true, integrationType: true, status: true, config: true, connectedAt: true },
+    with: { eventMappings: { columns: { eventType: true, actionConfig: true, enabled: true } } },
+  })
   log.debug({ count: results.length }, 'fetch integrations list')
   return results.map((i) => ({
     id: i.id,
@@ -414,6 +431,7 @@ export const fetchIntegrationsList = createServerFn({ method: 'GET' }).handler(a
     status: i.status,
     workspaceName: (i.config as Record<string, unknown>)?.workspaceName as string | undefined,
     connectedAt: i.connectedAt,
+    summary: canManage ? directorySummary(i) : undefined,
   }))
 })
 
@@ -1214,6 +1232,7 @@ const weightConfigSchema = z.object({
 
 export const createSegmentSchema = z.object({
   name: z.string().min(1),
+  slug: z.string().optional(),
   description: z.string().optional(),
   type: z.enum(['manual', 'dynamic']),
   color: z.string().optional(),
@@ -1225,6 +1244,7 @@ export const createSegmentSchema = z.object({
 const updateSegmentSchema = z.object({
   segmentId: z.string(),
   name: z.string().min(1).optional(),
+  slug: z.string().optional(),
   description: z.string().nullable().optional(),
   color: z.string().optional(),
   rules: segmentRulesSchema.nullable().optional(),
@@ -1281,8 +1301,13 @@ export const createSegmentFn = createServerFn({ method: 'POST' })
   .validator(createSegmentSchema)
   .handler(async ({ data }) => {
     log.info({ name: data.name }, 'create segment')
-    await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
-    const segment = await createSegment(data as CreateSegmentInput)
+    const auth = await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const { actorFromAuth } = await import('@/lib/server/audit/log')
+    const segment = await createSegment(
+      data as CreateSegmentInput,
+      actorFromAuth(auth),
+      getRequestHeaders()
+    )
 
     // Set up auto-evaluation schedule if configured
     if (segment.type === 'dynamic' && segment.evaluationSchedule?.enabled) {
@@ -1307,9 +1332,15 @@ export const updateSegmentFn = createServerFn({ method: 'POST' })
   .validator(updateSegmentSchema)
   .handler(async ({ data }) => {
     log.info({ segment_id: data.segmentId }, 'update segment')
-    await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const auth = await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const { actorFromAuth } = await import('@/lib/server/audit/log')
     const { segmentId, ...updates } = data
-    const segment = await updateSegment(segmentId as SegmentId, updates as UpdateSegmentInput)
+    const segment = await updateSegment(
+      segmentId as SegmentId,
+      updates as UpdateSegmentInput,
+      actorFromAuth(auth),
+      getRequestHeaders()
+    )
 
     // Update evaluation schedule
     if (updates.evaluationSchedule !== undefined) {
@@ -1340,9 +1371,10 @@ export const deleteSegmentFn = createServerFn({ method: 'POST' })
   .validator(segmentByIdSchema)
   .handler(async ({ data }) => {
     log.info({ segment_id: data.segmentId }, 'delete segment')
-    await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const auth = await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const { actorFromAuth } = await import('@/lib/server/audit/log')
 
-    await deleteSegment(data.segmentId as SegmentId)
+    await deleteSegment(data.segmentId as SegmentId, actorFromAuth(auth), getRequestHeaders())
     log.info({ segment_id: data.segmentId }, 'segment deleted')
     return { segmentId: data.segmentId }
   })

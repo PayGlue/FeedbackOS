@@ -1,7 +1,7 @@
 /**
  * Inbound email HTML -> contentJson conversion. Exercises the full pipeline
- * (quote-trim -> line-boundary pre-pass -> sanitize -> turndown ->
- * markdownToTiptapJson -> sanitizeTiptapContent) end to end: trailing quoted
+ * (quote-trim -> line-boundary pre-pass -> sanitize -> emailHtmlToDoc ->
+ * sanitizeTiptapContent) end to end: trailing quoted
  * history is dropped while a sender's own mid-reply quote survives, line
  * structure survives sanitization, benign formatting maps onto the right nodes,
  * and hostile markup is neutralized.
@@ -72,10 +72,25 @@ describe('emailHtmlToContent', () => {
     })
 
     it('cuts a reply whose client quotes without a blockquote', () => {
-      const html =
-        '<p>Thanks!</p><p>##- Reply above this line -##</p><p>Original message body</p>'
+      const html = '<p>Thanks!</p><p>##- Reply above this line -##</p><p>Original message body</p>'
       const { text } = emailHtmlToContent(html)
       expect(text).toContain('Thanks!')
+      expect(text).not.toContain('Original message body')
+    })
+
+    it('keeps a reply written below the marked quote', () => {
+      const html =
+        '<div>Le lun. 26 oct. 2026 à 01:14, support@example.com a écrit :</div>' +
+        quoted +
+        '<div>Ma réponse en dessous.</div>'
+      expect(emailHtmlToContent(html).text).toContain('Ma réponse en dessous.')
+    })
+
+    it('drops only the marked quote when text follows it under a reply on top', () => {
+      const html = '<div>Merci !</div>' + quoted + '<div>Une dernière ligne</div>'
+      const { text } = emailHtmlToContent(html)
+      expect(text).toContain('Merci !')
+      expect(text).toContain('Une dernière ligne')
       expect(text).not.toContain('Original message body')
     })
 
@@ -129,6 +144,54 @@ describe('emailHtmlToContent', () => {
         (m: { type: string; attrs?: { href?: string } }) => m.type === 'link'
       )?.attrs?.href
       expect(href).toBe('https://example.com/x')
+    })
+  })
+
+  describe('reply written between or below the quotes', () => {
+    const inline =
+      '<div dir="ltr"><div>Answers inline.</div><br><div class="gmail_quote">' +
+      '<div dir="ltr" class="gmail_attr">On Mon, Jan 1, 2026 at 1:00 PM John wrote:<br></div>' +
+      '<blockquote class="gmail_quote"><div>Which plan are you on?</div></blockquote>' +
+      '<div><br></div><div>The yearly one.</div><div><br></div>' +
+      '<blockquote class="gmail_quote"><div>How many seats?</div></blockquote>' +
+      '<div><br></div><div>Twelve.</div></div></div>'
+
+    it('keeps every answer of an inline reply, with the questions as quotes', () => {
+      const { text, contentJson } = emailHtmlToContent(inline)
+      for (const own of ['Answers inline.', 'The yearly one.', 'Twelve.']) {
+        expect(text).toContain(own)
+      }
+      const quotes = nodesOfType(contentJson, 'blockquote')
+      expect(quotes.map((quote) => allText(quote).trim())).toEqual([
+        'Which plan are you on?',
+        'How many seats?',
+      ])
+      // The plain text marks the quoted lines, so a reader of the text alone
+      // does not take the questions for the sender's words.
+      expect(text).toContain('> Which plan are you on?')
+      expect(text).toContain('> How many seats?')
+      expect(text).not.toContain('> The yearly one.')
+    })
+
+    it('keeps a reply written below the quote', () => {
+      const bottom =
+        '<html><body><div class="moz-cite-prefix">On 01/01/2026 13:00, John wrote:<br></div>' +
+        '<blockquote type="cite">Which region are you in?</blockquote>' +
+        '<p>We are in <b>eu-west</b>.</p></body></html>'
+      const { text, contentJson } = emailHtmlToContent(bottom)
+      expect(text).toContain('We are in eu-west.')
+      expect(hasMark(contentJson, 'bold')).toBe(true)
+      expect(nodesOfType(contentJson, 'blockquote').map((quote) => allText(quote))).toEqual([
+        'Which region are you in?',
+      ])
+      expect(text).toContain('> Which region are you in?')
+    })
+
+    it('keeps the text after separator words used in a sentence', () => {
+      const prose =
+        '<p>-----Original Message----- is what the old client wrote above a reply.</p>' +
+        '<p>Ours does not. Thanks.</p>'
+      expect(emailHtmlToContent(prose).text).toContain('Ours does not. Thanks.')
     })
   })
 
@@ -251,7 +314,9 @@ describe('emailHtmlToContent', () => {
     })
 
     it('preserves a cid image NODE but clears its unfetchable src (rewrite belongs to the attachment task)', () => {
-      const { contentJson } = emailHtmlToContent('<p>see logo</p><img src="cid:logo.png" alt="logo">')
+      const { contentJson } = emailHtmlToContent(
+        '<p>see logo</p><img src="cid:logo.png" alt="logo">'
+      )
       const imgs = nodesOfType(contentJson, 'image')
       expect(imgs).toHaveLength(1)
       // cid: is not an http(s)/data scheme, so the tiptap sanitize clears it to ''.

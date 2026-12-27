@@ -66,6 +66,8 @@ import {
   type AuthContext,
 } from './auth-helpers'
 import { isAccessDeniedError } from './auth-errors'
+import { sameLanguage } from '@/lib/shared/content-language'
+import { isTranslatable } from '@/lib/shared/conversation/translation'
 import { isTeamMember } from '@/lib/shared/roles'
 import { PERMISSIONS } from '@/lib/shared/permissions'
 import type { RequesterTicketDTO, ConversationTicketSummary } from '@/lib/server/domains/tickets'
@@ -129,14 +131,14 @@ const listConversationsSchema = z.object({
   companyId: z.string().optional(),
   // 'mentions' = only conversations whose internal notes @-mention the
   // requesting agent (the principal is resolved server-side from auth).
-  // 'quinn' = only conversations Quinn engaged (see the `ai` bucket).
+  // 'quinn' = only conversations Quackback AI engaged (see the `ai` bucket).
   // 'spam' = the Spam view: only spam-ended conversations (every other scope
   // excludes them).
   // 'created_by_me' = only conversations the requesting agent started (their
   // first message is agent-authored by them).
   // 'test' = only test conversations.
   view: z.enum(['all', 'mentions', 'quinn', 'spam', 'created_by_me', 'test']).optional(),
-  // Quinn-inbox sub-filter by involvement outcome; omitted = any Quinn-engaged.
+  // Quackback AI inbox sub-filter by involvement outcome; omitted = any AI-engaged.
   ai: z.enum(['resolved', 'escalated', 'pending']).optional(),
   before: z.string().optional(),
   // Custom-attribute view rules (§C2.7): each ANDs a jsonb predicate against
@@ -463,11 +465,27 @@ export const runGetMyConversation = createServerOnlyFn(async function runGetMyCo
   const { widgetTranslationFor } = await import('@/lib/shared/widget/translations')
   const { assistantConfigSchema, DEFAULT_ASSISTANT_CONFIG } =
     await import('@/lib/shared/assistant/config')
-  const [enabled, messengerConfig, appSettings, widgetConfig] = await Promise.all([
+  const { assistantLiveness } = await import('@/lib/server/domains/assistant/assistant-liveness')
+  const messengerConfigRead = getMessengerConfig()
+  // The same verdict that decides whether a turn runs, so the thread never
+  // fronts with an AI that will not answer. A failed check fronts the team.
+  // It runs alongside the other reads, and may reuse an allowance answer from
+  // the last few seconds: every widget open reads it, and the turn re-checks.
+  const assistantLiveRead = messengerConfigRead
+    .then((messenger) => assistantLiveness(messenger, { reuseRecentAllowance: true }))
+    .then(
+      (liveness) => liveness === 'live',
+      (err: unknown) => {
+        log.warn({ err }, 'assistant liveness check failed; the team fronts the thread')
+        return false
+      }
+    )
+  const [enabled, messengerConfig, appSettings, widgetConfig, assistantLive] = await Promise.all([
     isConversationsEnabledFor(ctx?.principal.id),
-    getMessengerConfig(),
+    messengerConfigRead,
     getSettings(),
     getWidgetConfig(),
+    assistantLiveRead,
   ])
   // Per-locale copy override for this visitor's language (base copy is the
   // fallback).
@@ -492,13 +510,9 @@ export const runGetMyConversation = createServerOnlyFn(async function runGetMyCo
     // reply-time caption word their expectation from it.
     replyTime: resolveReplyTime(messengerConfig.replyTime),
     // AI-assistant display identity: fronts new conversations (greeting
-    // author + thread header) while the agent is enabled and answering; a
-    // paused agent leaves the team fronting them.
-    assistant: resolveWidgetAssistant(true, {
-      ...messengerConfig.assistant,
-      name: assistantIdentity.name,
-      avatarUrl: assistantIdentity.avatarUrl,
-    }),
+    // author + thread header) only while the agent answers; otherwise the
+    // team fronts them.
+    assistant: resolveWidgetAssistant(assistantLive, assistantIdentity),
     // Whether we already have a contact email for this visitor.
     visitorHasEmail: false,
     // Whether an offline reply could actually reach this visitor by email —
@@ -772,6 +786,7 @@ export const runGetReplyPreview = createServerOnlyFn(async function runGetReplyP
   const { loadAuthors, getSupportTeamName } =
     await import('@/lib/server/domains/principals/principal-display')
   const { contentPreview } = await import('@/lib/shared/utils/string')
+  const { mentionDirectivesToText } = await import('@/lib/server/markdown-tiptap')
   const [authors, teamName] = await Promise.all([
     // The card's replies share the newest one's author.
     loadAuthors(
@@ -786,9 +801,13 @@ export const runGetReplyPreview = createServerOnlyFn(async function runGetReplyP
     const name = author?.displayName && author.displayName !== teamName ? author.displayName : null
     return { name, avatarUrl: name ? (author?.avatarUrl ?? null) : null }
   }
-  const textOf = (m: { content: string; cited: boolean }, max: number) =>
+  const textOf = (m: { content: string; cited: boolean }, max: number) => {
+    // The host page sees this text too, so a teammate mention reads as @Label,
+    // never the directive holding the principal id.
+    const content = mentionDirectivesToText(m.content)
     // An assistant reply's [n] source markers mean nothing without the list.
-    capText(contentPreview(m.cited ? m.content.replace(/\s?\[\d+\]/g, '') : m.content), max)
+    return capText(contentPreview(m.cited ? content.replace(/\s?\[\d+\]/g, '') : content), max)
+  }
 
   // The card credits every bubble to one author, so it keeps only the newest
   // author's latest run of replies.
@@ -1118,7 +1137,7 @@ export const listConversationsFn = createServerFn({ method: 'GET' })
         // Spam view: the only scope that lists spam-ended conversations.
         spamOnly: data.view === 'spam',
         testOnly: data.view === 'test',
-        // Quinn view: a chosen bucket narrows to its statuses; none = any Quinn
+        // Quackback AI view: a chosen bucket narrows to its statuses; none = any Quackback AI
         // involvement (every bucket).
         assistantStatuses:
           data.view === 'quinn'
@@ -1146,7 +1165,7 @@ export const listConversationsFn = createServerFn({ method: 'GET' })
     return { ...page, searchSnippets }
   })
 
-/** Conversation counts per Quinn-inbox bucket (Resolved / Escalated / Pending),
+/** Conversation counts per Quackback AI inbox bucket (Resolved / Escalated / Pending),
  *  for the inbox nav badges. */
 export const fetchAssistantInboxCountsFn = createServerFn({ method: 'GET' }).handler(async () => {
   await requireAuth({ permission: PERMISSIONS.CONVERSATION_VIEW })
@@ -1155,8 +1174,8 @@ export const fetchAssistantInboxCountsFn = createServerFn({ method: 'GET' }).han
   return countAssistantInboxBuckets()
 })
 
-/** Quinn's activity on one conversation for the agent details panel: outcome,
- *  KB sources cited, escalation reason, CSAT. Null when Quinn never engaged. */
+/** Quackback AI's activity on one conversation for the agent details panel: outcome,
+ *  KB sources cited, escalation reason, CSAT. Null when Quackback AI never engaged. */
 export const getConversationAssistantActivityFn = createServerFn({ method: 'GET' })
   .validator(z.object({ conversationId: z.string() }))
   .handler(async ({ data }): Promise<ConversationAssistantActivity | null> => {
@@ -1270,7 +1289,14 @@ export const getConversationFn = createServerFn({ method: 'GET' })
       page.pendingActionPointers,
       page.translatedFromPointers
     )
-    return { conversation: dto, messages, hasMore: page.hasMore, panels }
+    const { translationModelFor } = await import('@/lib/server/domains/ai/translate-call')
+    // Whether the detection started above can still tell the customer's language.
+    const awaitsLanguage =
+      !dto.translation?.detectedCustomerLanguage &&
+      !dto.isTest &&
+      messages.some((m) => m.senderType === 'visitor' && !!m.content) &&
+      translationModelFor('inboxTranslation') !== null
+    return { conversation: dto, messages, hasMore: page.hasMore, panels, awaitsLanguage }
   })
 
 /** Agent reply. */
@@ -1308,7 +1334,7 @@ export const sendAgentMessageFn = createServerFn({ method: 'POST' })
         content,
         contentJson,
         teammateUserId: ctx.user.id,
-        context: translationContextOf(conversation),
+        context: await translationContextOf(conversation),
       })
       content = resolved.content
       contentJson = resolved.contentJson
@@ -1941,9 +1967,14 @@ export const translateConversationMessagesFn = createServerFn({ method: 'GET' })
       inArray: inArrayOp,
     } = await import('@/lib/server/db')
 
-    const { readPreferredLanguage } = await import('./teammate-preferences')
-    const targetLocale = (await readPreferredLanguage(ctx.user.id)) ?? 'en'
+    const { readTeammateLanguage } = await import('./teammate-preferences')
+    const targetLocale = await readTeammateLanguage(ctx.user.id)
+    // Translated automatically, for a teammate who reads the customer's language.
+    if (!conversation.translationEnabled && sameLanguage(targetLocale, context.customerLocale)) {
+      return { translations: {}, overAllowance: false }
+    }
 
+    const readAt = new Date()
     const messages = await appDb
       .select({
         id: messagesTable.id,
@@ -1952,31 +1983,37 @@ export const translateConversationMessagesFn = createServerFn({ method: 'GET' })
         isInternal: messagesTable.isInternal,
         senderType: messagesTable.senderType,
         contentJson: messagesTable.contentJson,
+        editedAt: messagesTable.editedAt,
+        deletedAt: messagesTable.deletedAt,
       })
       .from(messagesTable)
       .where(inArrayOp(messagesTable.id, data.messageIds as ConversationMessageId[]))
 
     const results: Record<string, { content: string; sourceLocale: string | null }> = {}
-    for (const message of messages) {
+    const translate = async (message: (typeof messages)[number]): Promise<void> => {
       // Defense in depth: the client already only ever requests eligible
-      // ids (visitor-sent, non-internal, plain-text — see
-      // use-inbox-translation.ts's visitorMessageIds filter), but this is
+      // ids (see use-inbox-translation.ts's visitorMessageIds), but this is
       // the trust boundary — never translate on a client's say-so alone.
       // Skip (not error) anything ineligible so one bad id in a batch
       // doesn't fail the whole request; a message outside the caller's
       // authorized conversation is skipped the same way.
-      if (message.conversationId !== conversation.id) continue
-      if (message.isInternal || message.senderType !== 'visitor' || message.contentJson) continue
+      if (message.conversationId !== conversation.id) return
+      if (message.isInternal || message.senderType !== 'visitor' || message.deletedAt) return
+      if (!isTranslatable(message)) return
       try {
-        const { content } = await translateIncomingMessage(message, targetLocale)
+        const { content } = await translateIncomingMessage(message, targetLocale, readAt)
         results[message.id] = { content, sourceLocale: context.customerLocale }
       } catch (err) {
         if (err instanceof TranslationUnavailableError) {
           log.warn({ err, message_id: message.id }, 'inbox translation unavailable for message')
-          continue
+          return
         }
         throw err
       }
+    }
+    // A few at a time: a thread opened for the first time has many to translate.
+    for (let i = 0; i < messages.length; i += 5) {
+      await Promise.all(messages.slice(i, i + 5).map(translate))
     }
     // Past the AI allowance translation keeps running (and counting); the
     // flag drives a one-line notice for the teammate.

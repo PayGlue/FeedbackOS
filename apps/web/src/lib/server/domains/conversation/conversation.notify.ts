@@ -47,7 +47,14 @@ import { requireChannelAdapter } from '@/lib/server/domains/channels'
 import type { Conversation, ConversationAttachment } from '@/lib/server/db'
 import type { ConversationId, ConversationMessageId, PrincipalId } from '@quackback/ids'
 import type { JSONContent } from '@tiptap/core'
-import { generateContentHTML } from '@/lib/shared/content-html'
+import { generateEmailContentHTML } from '@/lib/shared/email-content-html'
+import {
+  hasTextLeaf,
+  mentionDirectivesToText,
+  mentionNodesToText,
+  tiptapJsonToText,
+} from '@/lib/server/markdown-tiptap'
+import type { TiptapContent } from '@/lib/shared/db-types'
 import { withEmailProxyHint } from '@/lib/server/content/email-image-proxy'
 import { isPrincipalOnline, readAvailableAgentIds } from '@/lib/server/realtime/presence'
 import { buildHookContext, type HookContext } from '@/lib/server/events/hook-context'
@@ -78,7 +85,20 @@ import { conversationTestDelivery } from './conversation.test-delivery'
 
 const log = logger.child({ component: 'conversation-notify' })
 
-const previewOf = (content: string) => truncate(content, 140)
+/**
+ * A message's plain words, for the parts of an email that show text only (the
+ * preview line, a quoted earlier message). A message written in the rich
+ * composer stores markdown beside its doc, so the words come from the doc; a
+ * message with no doc, or a doc with no text in it, is read as it was stored.
+ * A teammate mention reads as `@Label` either way.
+ */
+function plainWordsOf(content: string, contentJson?: JSONContent | null): string {
+  const doc = contentJson as TiptapContent | null | undefined
+  return mentionDirectivesToText(doc && hasTextLeaf(doc) ? tiptapJsonToText(doc) : content)
+}
+
+const previewOf = (content: string, contentJson?: JSONContent | null) =>
+  truncate(plainWordsOf(content, contentJson), 140)
 
 /** Escape a plain-text string for safe interpolation into HTML text content. */
 function escapeHtmlText(text: string): string {
@@ -105,11 +125,14 @@ function plaintextBodyHtml(content: string): string {
  * `contentJson` rendered through the shared JSON→HTML serializer when present
  * (text nodes are HTML-escaped by the serializer), else the plain-text content
  * wrapped in escaped paragraphs. Empty when there's nothing to render, in which
- * case the template falls back to its truncated preview quote.
+ * case the template falls back to its truncated preview quote. A teammate
+ * mention reads as `@Label` either way: an email has no use for the mention's
+ * principal id.
  */
 function messageBodyHtml(content: string, contentJson?: JSONContent | null): string {
-  if (contentJson) return generateContentHTML(withEmailProxyHint(contentJson))
-  return plaintextBodyHtml(content)
+  if (contentJson)
+    return generateEmailContentHTML(withEmailProxyHint(mentionNodesToText(contentJson)))
+  return plaintextBodyHtml(mentionDirectivesToText(content))
 }
 
 /**
@@ -181,6 +204,7 @@ async function loadQuotedPreviousMessage(
   const rows = await db
     .select({
       content: conversationMessages.content,
+      contentJson: conversationMessages.contentJson,
       createdAt: conversationMessages.createdAt,
       senderType: conversationMessages.senderType,
       name: user.name,
@@ -205,7 +229,11 @@ async function loadQuotedPreviousMessage(
   // FeedbackOS: this quote goes to the customer, so their own unnamed message
   // reads "you wrote" rather than "Customer wrote".
   const name = previous.name?.trim() || (previous.senderType === 'agent' ? 'Support' : 'you')
-  return { date: previous.createdAt, name, text: previous.content }
+  return {
+    date: previous.createdAt,
+    name,
+    text: plainWordsOf(previous.content, previous.contentJson),
+  }
 }
 
 async function loadConversationMailContext(conversationId: ConversationId): Promise<{
@@ -345,7 +373,7 @@ export async function notifyVisitorMessage(opts: {
 
     if (team.length === 0) return
 
-    const body = previewOf(opts.content)
+    const body = previewOf(opts.content, opts.contentJson)
 
     // Email the team: no teammate who can see it is online to handle it live.
     const ctx = await buildHookContext()
@@ -557,7 +585,7 @@ export async function sendVisitorConversationEmail(opts: {
         senderIsTeam: opts.senderIsTeam,
         // The truncated preview backs the subject/preheader; the full body is
         // carried by bodyHtml so the recipient reads the whole reply inline.
-        messagePreview: previewOf(opts.content),
+        messagePreview: previewOf(opts.content, opts.contentJson),
         bodyHtml: resolvedBody.bodyHtml,
         attachments: resolvedBody.attachments,
         ctaUrl: opts.ctaUrl,
@@ -771,7 +799,7 @@ export async function notifyAgentReply(opts: {
       log.warn({ err, conversation_id: opts.conversationId }, 'participant reply fan-out failed')
     }
   } catch (err) {
-    log.warn({ err }, 'notify agent reply failed')
+    log.warn({ err, conversation_id: opts.conversationId }, 'notify agent reply failed')
   }
 }
 

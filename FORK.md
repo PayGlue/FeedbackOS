@@ -52,7 +52,8 @@ and logos "FeedbackOS" and "PayGlue" are not part of the AGPL licensing.
 
 - Mails that can be answered by email start with a reply marker line. Inbound
   replies are cut at the quote that holds it, independent of mail client and
-  language; the client's attribution line is removed by its shape.
+  language; the client's attribution line is removed by its shape. A reply
+  written below or between the quoted lines is kept, as upstream does.
 - German attribution lines ("Am ... schrieb ...:") are recognised as well.
 - New contacts from inbound email take the display name from the From header.
 - The reply address carries a display name ("<Workspace> Support").

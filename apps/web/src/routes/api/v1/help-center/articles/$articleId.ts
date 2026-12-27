@@ -33,11 +33,12 @@ import {
   parseTranslationLocale,
   readArticleInLanguage,
 } from '@/lib/server/domains/help-center/help-center-translation-api'
+import { MAX_MARKDOWN_LENGTH, MARKDOWN_TOO_LONG } from '@/lib/shared/markdown-length'
 
 const updateArticleBody = z.object({
   categoryId: z.string().optional(),
   title: z.string().trim().min(1).max(200).optional(),
-  content: z.string().min(1).optional(),
+  content: z.string().min(1).max(MAX_MARKDOWN_LENGTH, MARKDOWN_TOO_LONG).optional(),
   slug: z.string().max(200).optional(),
   description: z.string().max(300).optional(),
   publishedAt: apiDateTime().nullable().optional(),
@@ -98,7 +99,9 @@ export const Route = createFileRoute('/api/v1/help-center/articles/$articleId')(
           const article = await getArticleById(articleId)
           const requested = new URL(request.url).searchParams.get('locale')
           const [translations, text] = await Promise.all([
-            listArticleTranslationSummaries(articleId, article.textRevision),
+            listArticleTranslationSummaries(articleId, article.textRevision, {
+              includeDrafts: access.manages,
+            }),
             requested
               ? readArticleInLanguage(article, parseTranslationLocale(requested), {
                   includeDrafts: access.manages,
@@ -108,10 +111,7 @@ export const Route = createFileRoute('/api/v1/help-center/articles/$articleId')(
           return successResponse({
             ...formatArticle(article),
             ...(text ?? {}),
-            // A draft translation is team material, like a draft article.
-            translations: access.manages
-              ? translations
-              : translations.filter((t) => t.status === 'published'),
+            translations,
           })
         } catch (error) {
           return handleDomainError(error)
