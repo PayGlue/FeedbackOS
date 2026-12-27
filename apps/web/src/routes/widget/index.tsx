@@ -194,6 +194,16 @@ export const Route = createFileRoute('/widget/')({
     // (name + image only), so the anonymous SSR baseline is correct for everyone.
     let team: { name: string; avatarUrl: string | null }[] = []
     let showPoweredBy = true
+    // Whether the AI agent answers visitors right now: the server's verdict,
+    // carried on the conversation read. A failed read fronts the team.
+    let assistantLive = false
+    // The language the widget shows, resolved once for the seeds that read in it.
+    const widgetLocale =
+      changelogTabEnabled || helpTabEnabled
+        ? getWidgetLocaleFn({
+            data: { explicitLocale: (location.search as { locale?: string }).locale },
+          })
+        : null
     const [portalData, portalOrigin] = await Promise.all([
       feedbackProductEnabled
         ? queryClient.ensureQueryData(
@@ -234,10 +244,8 @@ export const Route = createFileRoute('/widget/')({
         : Promise.resolve(),
       // Seeded in the language the widget will show, which the layout's
       // loader resolves the same way.
-      changelogTabEnabled
-        ? getWidgetLocaleFn({
-            data: { explicitLocale: (location.search as { locale?: string }).locale },
-          })
+      changelogTabEnabled && widgetLocale
+        ? widgetLocale
             .then(({ locale }) =>
               queryClient.ensureInfiniteQueryData(
                 widgetChangelogListQuery(INITIAL_SESSION_VERSION, locale)
@@ -250,8 +258,9 @@ export const Route = createFileRoute('/widget/')({
             .ensureQueryData(widgetHelpCategoriesQuery(INITIAL_SESSION_VERSION, DEFAULT_LOCALE))
             .catch(() => {})
         : Promise.resolve(),
-      helpTabEnabled
-        ? widgetListPublicArticlesFn({ data: { limit: 4 } })
+      helpTabEnabled && widgetLocale
+        ? widgetLocale
+            .then(({ locale }) => widgetListPublicArticlesFn({ data: { limit: 4, locale } }))
             .then((res) => {
               topArticles = res.items.map((a) => ({ slug: a.slug, title: a.title }))
             })
@@ -261,6 +270,7 @@ export const Route = createFileRoute('/widget/')({
         ? import('@/lib/server/functions/widget/conversation')
             .then(({ widgetGetMyConversationFn }) => widgetGetMyConversationFn())
             .then((res) => {
+              assistantLive = res.assistant != null
               queryClient.setQueryData(conversationSummaryKey(INITIAL_SESSION_VERSION), {
                 conversation: res.conversation ?? null,
                 teamName: res.teamName,
@@ -350,10 +360,11 @@ export const Route = createFileRoute('/widget/')({
       // Teammate avatars for the Home header cluster (empty when disabled).
       team,
       // AI-assistant display identity — fronts unassigned conversations in the
-      // Messages list and the Home messages card. Null when disabled or paused
-      // (the team fronts conversations then).
+      // Messages list and the Home messages card. Null unless the agent
+      // answers right now (off, paused, no AI set up, not on the plan, or out
+      // of allowance): the team fronts conversations then.
       assistant: resolveWidgetAssistant(
-        messengerTabEnabled,
+        messengerTabEnabled && assistantLive,
         settings?.publicWidgetConfig?.messenger?.assistant
       ),
       defaultBoard: settings?.publicWidgetConfig?.defaultBoard,

@@ -30,13 +30,14 @@ import { OttHandler } from '@/components/shared/ott-handler'
 import { VisitorBeacon } from '@/components/shared/visitor-beacon'
 import { ProductAnalytics } from '@/components/shared/product-analytics'
 import { documentLocale, htmlLangDir } from '@/lib/shared/document-locale'
+import { ErrorPageBrandContext } from '@/components/shared/error-page-brand-context'
 import { DocumentLocaleContext } from '@/components/shared/document-locale-context'
 import { normalizeLocale, DEFAULT_LOCALE, type SupportedLocale } from '@/lib/shared/i18n'
 import { hcPathLocale } from '@/lib/shared/help-center-url'
 import { useWorkspaceSettings } from '@/lib/client/hooks/use-root-context'
 import { rssAlternateLink } from '@/lib/shared/rss-alternate'
 import { isStatusFeedReadable } from '@/lib/shared/status-settings'
-import { workspaceIconHref } from '@/lib/shared/workspace-icon'
+import { pageIconHref } from '@/lib/shared/workspace-icon'
 
 // The toast renderer is its own chunk: the root module ships with every
 // document (the embedded widget included), and a toast fired before it mounts
@@ -60,9 +61,10 @@ export interface RouterContext {
   updateBannerDismissedVersion?: BootstrapData['updateBannerDismissedVersion']
   billingEnabled?: boolean
   cloudEnabled?: boolean
+  brandingRemoved?: boolean
   sectionDomainsCloud?: boolean
   githubStarPrompt?: boolean
-  postTranslation?: boolean
+  postTranslationLanguages?: string[]
   productAnalytics?: BootstrapData['productAnalytics']
 }
 
@@ -100,18 +102,13 @@ type RootContext = Awaited<ReturnType<typeof loadRootContext>>
  */
 const rootContext = createRouteContextMemo<RootContext>()
 
-// FeedbackOS: the document title and icon follow the workspace instead of the
-// upstream product name. Portal routes set their own head on top of this.
-function workspaceTitle(context: unknown): string {
-  const settings = (context as { settings?: WorkspaceSettings | null } | undefined)?.settings
-  return settings?.name || 'FeedbackOS'
-}
-
-// Upstream gives the team's own pages (admin, onboarding) Quackback's icon;
-// here every page carries the workspace's icon.
-function workspaceIcon(context: unknown): string {
-  const settings = (context as { settings?: WorkspaceSettings | null } | undefined)?.settings
-  return workspaceIconHref(settings)
+/** The title and description of a page that sets none of its own. */
+function documentMeta(context: RootContext | undefined) {
+  if (context?.brandingRemoved) return [{ title: context.settings?.name ?? '' }]
+  return [
+    { title: 'Quackback' },
+    { name: 'description', content: 'Open-source customer feedback platform' },
+  ]
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -133,21 +130,15 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
     return context
   },
-  head: ({ match, matches }) => ({
+  head: ({ matches }) => ({
     meta: [
+      ...documentMeta(matches[0]?.context as RootContext | undefined),
       {
         charSet: 'utf-8',
       },
       {
         name: 'viewport',
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
-      },
-      {
-        title: workspaceTitle(match?.context),
-      },
-      {
-        name: 'description',
-        content: 'Open-source customer feedback platform',
       },
       {
         property: 'og:type',
@@ -165,7 +156,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       {
         rel: 'icon',
-        href: workspaceIcon(match?.context),
+        href: pageIconHref(
+          matches[matches.length - 1]?.pathname ?? '/',
+          (matches[0]?.context as RootContext | undefined)?.settings,
+          (matches[0]?.context as RootContext | undefined)?.brandingRemoved
+        ),
       },
       rssAlternateLink(
         matches.map((match) => match.routeId),
@@ -261,6 +256,13 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   const isPortalRoute = useRouterState({
     select: (s) => !NON_PORTAL_PREFIXES.some((prefix) => s.location.pathname.startsWith(prefix)),
   })
+  const errorPageBrand = Route.useRouteContext({
+    select: (context) =>
+      (isPortalRoute || context.brandingRemoved ? context.settings?.brandingData : undefined) ??
+      // With no brand to show, an unreadable workspace (the bootstrap failed)
+      // counts as having bought branding removal.
+      (context.brandingRemoved === true || context.cloudEnabled === undefined),
+  })
   const isWidgetRoute = useRouterState({
     select: (s) => s.matches.some((m) => m.routeId === '/widget'),
   })
@@ -353,7 +355,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
               sees, not the DOM order. */}
           <DirectionProvider direction={dir}>
             <DocumentLocaleContext.Provider value={locale}>
-              {children}
+              <ErrorPageBrandContext.Provider value={errorPageBrand}>
+                {children}
+              </ErrorPageBrandContext.Provider>
             </DocumentLocaleContext.Provider>
           </DirectionProvider>
           <Suspense fallback={null}>

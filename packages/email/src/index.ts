@@ -18,6 +18,7 @@ import { Resend } from 'resend'
 import { createLogger } from '@quackback/logger'
 import { ENGLISH_EMAIL, defineEmailMessages, type EmailLocale } from './i18n'
 import { isSyntheticAnonEmail } from './anon'
+import { fitReferences } from './message-id'
 import { namedAddress } from './named-address'
 import {
   applyDisplayName,
@@ -473,7 +474,8 @@ function buildThreadingHeaders(options: ThreadingOptions): Record<string, string
   if (options.messageId) headers['Message-ID'] = angleId(options.messageId)
   if (options.inReplyTo) headers['In-Reply-To'] = angleId(options.inReplyTo)
   if (options.references && options.references.length > 0) {
-    headers['References'] = options.references.map(angleId).join(' ')
+    const references = fitReferences(options.references.map(angleId).join(' '))
+    if (references) headers['References'] = references
   }
   return headers
 }
@@ -2515,6 +2517,8 @@ export interface SendNoteMentionEmailArgs {
   preview: string
   /** Admin inbox deep link. */
   conversationUrl: string
+  /** The note is on a ticket's own thread. */
+  onTicket?: boolean
   workspaceName: string
   preferencesUrl?: string
   logoUrl?: string
@@ -2528,13 +2532,14 @@ export interface SendNoteMentionEmailArgs {
   i18n?: EmailLocale
 }
 
-/** Alert a teammate @-mentioned in an internal note on a conversation. */
+/** Alert a teammate @-mentioned in an internal note on a conversation or a ticket. */
 export async function sendNoteMentionEmail(args: SendNoteMentionEmailArgs): Promise<EmailResult> {
   const {
     to,
     authorName,
     preview,
     conversationUrl,
+    onTicket,
     workspaceName,
     preferencesUrl,
     logoUrl,
@@ -2554,6 +2559,7 @@ export async function sendNoteMentionEmail(args: SendNoteMentionEmailArgs): Prom
       authorName,
       preview,
       conversationUrl,
+      onTicket,
       workspaceName,
       preferencesUrl,
       logoUrl,
@@ -2830,7 +2836,8 @@ interface SendStatusIncidentUpdateParams {
   statusLabel: string
   body: string
   affectedComponents: Array<{ name: string; status: string }>
-  incidentUrl: string
+  /** The incident's page; null when the status page no longer shows it. */
+  incidentUrl: string | null
   unsubscribeUrl: string
   preferencesUrl?: string
   logoUrl?: string

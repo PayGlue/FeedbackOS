@@ -1,6 +1,10 @@
 import { lazy, Suspense, useContext, useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { IntlContext, useIntl, type MessageDescriptor } from 'react-intl'
+import {
+  ErrorPageBrandContext,
+  type WorkspaceBrand,
+} from '@/components/shared/error-page-brand-context'
 import { DocumentLocaleContext } from '@/components/shared/document-locale-context'
 import { ENGLISH_INTL } from '@/components/ui/use-optional-intl'
 import { CheckIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline'
@@ -112,16 +116,20 @@ function brandColourCss(settings: WorkspaceSettings | null): string {
   return [block(':root', config?.light), block('.dark', config?.dark ?? config?.light)].join('')
 }
 
+function ShellMark({ name, logoUrl, headerLogoUrl }: WorkspaceBrand) {
+  const logo = logoUrl ?? headerLogoUrl
+  return logo ? (
+    <img src={logo} alt={name} className="mx-auto mb-6 h-16 max-w-60 object-contain" />
+  ) : (
+    <p className="mb-6 text-xl font-semibold">{name}</p>
+  )
+}
+
 export function FriendlyShell({ children, fullPage = true }: FriendlyShellProps) {
-  // FeedbackOS: the workspace's logo and colours instead of the upstream duck
-  // and palette. A full page carries the workspace theme, as the portal does;
-  // an error inside the admin keeps the admin's look around it.
+  const brand = useContext(ErrorPageBrandContext) || { name: 'Quackback', logoUrl: '/logo.png' }
+  // FeedbackOS: a full page carries the workspace's main colour as well, as the
+  // portal does; an error inside the admin keeps the admin's look around it.
   const settings = useErrorPageSettings()
-  const logo =
-    settings?.brandingData?.logoUrl ||
-    settings?.brandingData?.faviconUrl ||
-    settings?.faviconData?.url ||
-    null
   const themeCss = fullPage ? brandColourCss(settings) : ''
   return (
     <div
@@ -132,13 +140,7 @@ export function FriendlyShell({ children, fullPage = true }: FriendlyShellProps)
     >
       {themeCss ? <style dangerouslySetInnerHTML={{ __html: themeCss }} /> : null}
       <div className="w-full max-w-md text-center">
-        {logo ? (
-          <img
-            src={logo}
-            alt={settings?.name ?? ''}
-            className="mx-auto mb-6 h-16 w-16 rounded-xl object-contain"
-          />
-        ) : null}
+        {brand !== true && <ShellMark {...brand} />}
         {children}
       </div>
     </div>

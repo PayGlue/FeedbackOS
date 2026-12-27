@@ -11,6 +11,7 @@ import {
   asSchema,
 } from '../openapi'
 import {
+  MarkdownBodySchema,
   TimestampSchema,
   NullableTimestampSchema,
   HexColorSchema,
@@ -115,7 +116,7 @@ const CreateChangelogEntrySchema = z
       .min(1)
       .max(200)
       .meta({ description: 'Entry title', example: 'New Dark Mode Feature' }),
-    content: z.string().min(1).meta({ description: 'Entry content (supports markdown)' }),
+    content: MarkdownBodySchema.meta({ description: 'Entry content (supports markdown)' }),
     publishedAt: z
       .string()
       .datetime()
@@ -131,7 +132,7 @@ const CreateChangelogEntrySchema = z
 const UpdateChangelogEntrySchema = z
   .object({
     title: z.string().min(1).max(200).optional(),
-    content: z.string().min(1).optional(),
+    content: MarkdownBodySchema.optional(),
     publishedAt: z
       .string()
       .datetime()
