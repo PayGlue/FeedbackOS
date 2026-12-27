@@ -290,6 +290,7 @@ export function ParsecConfig({ integrationId, initialConfig, enabled }: ParsecCo
 
       <TicketStatusSyncConfig
         integrationId={integrationId}
+        integrationType="parsec"
         config={initialConfig}
         enabled={integrationEnabled}
         externalStatuses={externalStatuses}

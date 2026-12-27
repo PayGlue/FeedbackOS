@@ -116,7 +116,8 @@ describe('the Free plan after a lapse', () => {
       }
       for (const at of [BEFORE, AFTER]) {
         const cloud = resolveCloudConfig({ enabled: true, projection }, at)
-        expect(shouldShowPoweredBy(cloud), `bought ${bought}, ${at.toISOString()}`).toBe(!bought)
+        // FeedbackOS: the badge is off whether or not the add-on was bought.
+        expect(shouldShowPoweredBy(cloud), `bought ${bought}, ${at.toISOString()}`).toBe(false)
       }
     }
   })

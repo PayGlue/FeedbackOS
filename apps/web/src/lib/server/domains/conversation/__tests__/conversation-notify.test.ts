@@ -327,7 +327,7 @@ describe('notifyVisitorMessage', () => {
         ],
       },
       authorName: 'Jane',
-      isFirstMessage: false,
+      isFirstMessage: true,
     })
 
     expect(sendConversationMessageEmail).toHaveBeenCalledTimes(1)
@@ -346,7 +346,7 @@ describe('notifyVisitorMessage', () => {
       conversation,
       content: 'Calling __init__ with *args* fails',
       authorName: 'Jane',
-      isFirstMessage: false,
+      isFirstMessage: true,
     })
 
     const email = sendConversationMessageEmail.mock.calls[0][0]
